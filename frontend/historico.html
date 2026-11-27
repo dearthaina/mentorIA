@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_standard" name="shell-type" />
+  <title>MentorIA</title>
+
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+
+  <style>
+    @layer base {
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        overscroll-behavior: none;
+      }
+
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-secondary-fixed-variant": "#3f465c",
+            "background": "#f8f9ff",
+            "inverse-surface": "#213145",
+            "surface-bright": "#f8f9ff",
+            "on-tertiary-container": "#c9d4ff",
+            "on-secondary-fixed": "#131b2e",
+            "on-background": "#0b1c30",
+            "on-primary-container": "#cad3ff",
+            "inverse-primary": "#b7c4ff",
+            "outline": "#747686",
+            "primary-fixed": "#dce1ff",
+            "primary-fixed-dim": "#b7c4ff",
+            "surface-dim": "#cbdbf5",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f8f9ff",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff",
+            "secondary-container": "#dae2fd",
+            "secondary-fixed": "#dae2fd",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-variant": "#d3e4fe",
+            "surface-container": "#e5eeff",
+            "on-surface": "#0b1c30",
+            "on-primary-fixed-variant": "#0039b5",
+            "on-tertiary-fixed-variant": "#003ea8",
+            "surface-tint": "#2151da",
+            "on-tertiary-fixed": "#00174b",
+            "outline-variant": "#c4c5d7",
+            "on-secondary-container": "#5c647a",
+            "tertiary": "#003ca3",
+            "on-primary-fixed": "#001551",
+            "tertiary-fixed": "#dbe1ff",
+            "on-tertiary": "#ffffff",
+            "on-surface-variant": "#434655",
+            "primary-container": "#1d4ed8",
+            "tertiary-container": "#0051d6",
+            "secondary-fixed-dim": "#bec6e0",
+            "tertiary-fixed-dim": "#b4c5ff",
+            "surface-container-low": "#eff4ff",
+            "error": "#ba1a1a",
+            "secondary": "#565e74",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#d3e4fe",
+            "primary": "#0037b0"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "gutter": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "gutter-mobile": "1rem",
+            "margin-mobile": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem"
+          },
+          fontFamily: {
+            "headline-lg": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "headline-xl": ["Space Grotesk"],
+            "label-sm": ["Inter"],
+            "headline-sm": ["Space Grotesk"],
+            "code-sm": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "display-lg-mobile": ["Space Grotesk"],
+            "headline-xl-mobile": ["Space Grotesk"],
+            "body-sm": ["Inter"]
+          },
+          fontSize: {
+            "headline-lg": [
+              "1.75rem",
+              {
+                lineHeight: "2.25rem",
+                letterSpacing: "-0.015em",
+                fontWeight: "600"
+              }
+            ],
+            "display-lg": [
+              "3.5rem",
+              {
+                lineHeight: "4rem",
+                letterSpacing: "-0.03em",
+                fontWeight: "700"
+              }
+            ],
+            "headline-xl": [
+              "2.25rem",
+              {
+                lineHeight: "2.75rem",
+                letterSpacing: "-0.02em",
+                fontWeight: "600"
+              }
+            ],
+            "label-sm": [
+              "0.75rem",
+              {
+                lineHeight: "1rem",
+                letterSpacing: "0.02em",
+                fontWeight: "600"
+              }
+            ],
+            "headline-sm": [
+              "1.25rem",
+              {
+                lineHeight: "1.75rem",
+                letterSpacing: "-0.01em",
+                fontWeight: "600"
+              }
+            ],
+            "code-sm": [
+              "0.8125rem",
+              {
+                lineHeight: "1.25rem",
+                fontWeight: "500"
+              }
+            ],
+            "body-md": [
+              "1rem",
+              {
+                lineHeight: "1.625rem",
+                fontWeight: "400"
+              }
+            ],
+            "label-md": [
+              "0.875rem",
+              {
+                lineHeight: "1.25rem",
+                letterSpacing: "0.01em",
+                fontWeight: "600"
+              }
+            ],
+            "body-lg": [
+              "1.125rem",
+              {
+                lineHeight: "1.875rem",
+                fontWeight: "400"
+              }
+            ],
+            "display-lg-mobile": [
+              "2.25rem",
+              {
+                lineHeight: "2.75rem",
+                letterSpacing: "-0.02em",
+                fontWeight: "700"
+              }
+            ],
+            "headline-xl-mobile": [
+              "1.75rem",
+              {
+                lineHeight: "2.25rem",
+                letterSpacing: "-0.015em",
+                fontWeight: "600"
+              }
+            ],
+            "body-sm": [
+              "0.875rem",
+              {
+                lineHeight: "1.375rem",
+                fontWeight: "400"
+              }
+            ]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between">
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-[20px]">school</span>
+        </div>
+        <span class="font-headline-sm text-headline-sm text-primary tracking-tight font-semibold">MentorIA</span>
+      </div>
+
+      <nav class="flex items-center gap-2 bg-surface-container-lowest p-1 rounded-xl shadow-[0_1px_4px_rgba(0,0,0,0.03)]" data-active-classes="text-primary font-bold bg-surface-container-low">
+        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-4 py-2 rounded-lg transition-colors" data-path="chat" href="#">Chat</a>
+        <a aria-current="page" class="px-4 py-2 rounded-lg transition-colors text-primary font-bold bg-surface-container-low" data-path="history" href="#">History</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-16 flex-1 bg-background">
+    <div class="flex flex-col w-full">
+      <div class="w-full max-w-4xl mx-auto px-6 py-8 md:py-12 flex flex-col gap-8">
+        <!-- Top Action & Navigation Row matching sketch "← Voltar" -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <a class="group inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container transition-all" data-path="chat" href="#">
+              <span class="material-symbols-outlined text-[20px] transition-transform group-hover:-translate-x-0.5">arrow_back</span>
+              <span class="font-label-md text-label-md">Voltar</span>
+            </a>
+
+            <div class="h-4 w-px bg-surface-variant"></div>
+
+            <div>
+              <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Histórico de Conversas</h1>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Suas sessões acadêmicas anteriores e pesquisas registradas</p>
+            </div>
+          </div>
+
+          <!-- Quick Action / New Session -->
+          <a class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container shadow-sm transition-all self-start sm:self-auto" data-path="chat" href="#">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span class="font-label-md text-label-md">Nova Conversa</span>
+          </a>
+        </div>
+
+        <!-- Main List Container matching the sketched stacked rectangles -->
+        <div class="flex flex-col gap-3.5">
+          <!-- Conversa 1 (Active/Recent Item) -->
+          <a class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all" data-path="chat" href="#">
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
+                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+              </div>
+
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 1</span>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Recente</span>
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">
+                  Análise crítica de metodologia científica e citações primárias da tese
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
+              <div class="flex flex-col items-start sm:items-end">
+                <span class="font-code-sm text-code-sm text-on-surface-variant">Hoje, 14:32</span>
+                <span class="font-label-sm text-label-sm text-outline">12 mensagens</span>
+              </div>
+              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+            </div>
+          </a>
+
+          <!-- Conversa 2 -->
+          <a class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all" data-path="chat" href="#">
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
+                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+              </div>
+
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 2</span>
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">
+                  Revisão bibliográfica: Epistemologia contemporânea e teorias de aprendizagem
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
+              <div class="flex flex-col items-start sm:items-end">
+                <span class="font-code-sm text-code-sm text-on-surface-variant">Ontem, 18:10</span>
+                <span class="font-label-sm text-label-sm text-outline">8 mensagens</span>
+              </div>
+              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+            </div>
+          </a>
+
+          <!-- Conversa 3 -->
+          <a class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all" data-path="chat" href="#">
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
+                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+              </div>
+
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 3</span>
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">
+                  Estruturação dos tópicos para seminário de pós-graduação
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
+              <div class="flex flex-col items-start sm:items-end">
+                <span class="font-code-sm text-code-sm text-on-surface-variant">24 Out, 10:15</span>
+                <span class="font-label-sm text-label-sm text-outline">19 mensagens</span>
+              </div>
+              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+            </div>
+          </a>
+
+          <!-- Conversa 4 -->
+          <a class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all" data-path="chat" href="#">
+            <div class="flex items-start sm:items-center gap-4">
+              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
+                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+              </div>
+
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 4</span>
+                </div>
+                <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">
+                  Validação de hipóteses estatísticas e modelos preditivos
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
+              <div class="flex flex-col items-start sm:items-end">
+                <span class="font-code-sm text-code-sm text-on-surface-variant">21 Out, 09:40</span>
+                <span class="font-label-sm text-label-sm text-outline">5 mensagens</span>
+              </div>
+              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Minimal helper footer metadata -->
+        <div class="flex items-center justify-between pt-4 text-outline font-label-sm text-label-sm">
+          <span>4 conversas salvas na nuvem</span>
+          <div class="flex items-center gap-1 text-primary cursor-pointer hover:underline">
+            <span class="material-symbols-outlined text-[16px]">tune</span>
+            <span>Filtrar por data</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-lowest py-6 shadow-[0_-1px_6px_rgba(0,0,0,0.02)]">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="font-body-sm text-body-sm text-on-surface-variant">© 2025 MentorIA. Academic Precision &amp; Intellectual Guidance.</p>
+      <div class="flex items-center gap-6">
+        <span class="font-label-sm text-label-sm text-on-surface-variant">Higher Education Core</span>
+        <span class="font-label-sm text-label-sm text-on-surface-variant">Verifiable Citations</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
