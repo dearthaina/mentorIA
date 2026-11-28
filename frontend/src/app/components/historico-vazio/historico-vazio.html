@@ -1,0 +1,33 @@
+
+<div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 flex flex-col items-center text-center">
+
+    <!-- Ícone -->
+    <div class="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-5">
+      <span class="material-symbols-outlined text-primary text-4xl">
+        forum
+      </span>
+    </div>
+
+    <!-- Texto -->
+    <h2 class="font-headline-lg text-on-surface mb-3">
+      Seu histórico está vazio
+    </h2>
+
+    <p class="text-sm text-on-surface-variant leading-relaxed mb-7">
+      Você ainda não iniciou nenhuma conversa. Quando começar a conversar com a MentorIA, suas sessões acadêmicas aparecerão aqui.
+    </p>
+
+    <!-- Ação -->
+    <button
+      (click)="novaConversa.emit()"
+      class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-container transition-colors"
+    >
+      <span class="material-symbols-outlined text-xl">add</span>
+      Iniciar nova conversa
+    </button>
+
+  </div>
+
+</div>
