@@ -1,0 +1,42 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+/* Suavidade nas interações */
+a,
+button {
+  transition: all 0.2s ease;
+}
+
+/* Fundo da tela */
+main {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Efeito de fundo */
+main::before {
+  content: "";
+  position: absolute;
+  width: 40rem;
+  height: 40rem;
+  border-radius: 50%;
+  background: rgba(211, 228, 254, 0.35);
+  filter: blur(80px);
+  z-index: -1;
+}
+
+/* Botão Google */
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: scale(0.99);
+}
