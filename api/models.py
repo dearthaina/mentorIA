@@ -16,6 +16,8 @@ class Usuario(Base):
     email = Column(String(150), unique=True, nullable=False)
     senha_hash = Column(String(255), nullable=False)
     data_cadastro = Column(DateTime, server_default=func.now())
+    documentos = relationship("Documento", back_populates="usuario")
+    conversas = relationship("Conversa", back_populates="usuario")
 
 
 class Documento(Base):
@@ -31,6 +33,12 @@ class Documento(Base):
     caminho_arquivo = Column(String(500), nullable=False)
     data_upload = Column(DateTime, server_default=func.now())
 
+    usuario = relationship("Usuario", back_populates="documentos")
+    chunks = relationship("DocumentoChunk", back_populates="documento")
+    conversas_associacoes = relationship(
+        "ConversaDocumento",
+        back_populates="documento"
+    )
 
 class Conversa(Base):
     __tablename__ = "conversa"
@@ -45,6 +53,14 @@ class Conversa(Base):
     data_criacao = Column(DateTime, server_default=func.now())
     data_atualizacao = Column(DateTime, server_default=func.now())
 
+    usuario = relationship("Usuario", back_populates="conversas")
+    mensagens = relationship("Mensagem", back_populates="conversa")
+    documentos_associacoes = relationship(
+        "ConversaDocumento",
+        back_populates="conversa",
+        cascade="all, delete-orphan"
+    )
+
 
 class Mensagem(Base):
     __tablename__ = "mensagem"
@@ -58,6 +74,7 @@ class Mensagem(Base):
     origem = Column(String(20), nullable=False)
     conteudo = Column(Text, nullable=False)
     data_envio = Column(DateTime, server_default=func.now())
+    conversa = relationship("Conversa", back_populates="mensagens")
 
 
 class ConversaDocumento(Base):
@@ -73,6 +90,8 @@ class ConversaDocumento(Base):
         ForeignKey("documento.id_documento"),
         primary_key=True
     )
+    conversa = relationship("Conversa", back_populates="documentos_associacoes")
+    documento = relationship("Documento", back_populates="conversas_associacoes")
 
 
 class DocumentoChunk(Base):
@@ -89,3 +108,4 @@ class DocumentoChunk(Base):
     conteudo = Column(Text, nullable=False)
     embedding = Column(Vector(768), nullable=False)
     data_criacao = Column(DateTime, server_default=func.now())
+    documento = relationship("Documento", back_populates="chunks")
