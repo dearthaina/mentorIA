@@ -1,4 +1,3 @@
-
 def dividir_em_chunks(paginas, tamanho_chunk=1000, sobreposicao=150):
     if tamanho_chunk <= 0:
         raise ValueError("O tamanho do chunk deve ser positivo.")
@@ -7,13 +6,13 @@ def dividir_em_chunks(paginas, tamanho_chunk=1000, sobreposicao=150):
         raise ValueError("A sobreposição deve ser menor que o tamanho do chunk.")
 
     chunks = []
+    contador = 1
 
     for pagina in paginas:
         texto = pagina["texto"].strip()
         numero_pagina = pagina["pagina"]
 
         inicio = 0
-        contador = 1
 
         while inicio < len(texto):
             fim = min(inicio + tamanho_chunk, len(texto))
@@ -34,12 +33,13 @@ def dividir_em_chunks(paginas, tamanho_chunk=1000, sobreposicao=150):
                     "texto": trecho
                 })
 
+                contador += 1
+
             if fim >= len(texto):
                 break
 
             proximo_inicio = max(inicio + 1, fim - sobreposicao)
 
-            # Evita começar o próximo chunk no meio de uma palavra.
             while (
                 proximo_inicio < fim
                 and not texto[proximo_inicio].isspace()
@@ -47,6 +47,5 @@ def dividir_em_chunks(paginas, tamanho_chunk=1000, sobreposicao=150):
                 proximo_inicio += 1
 
             inicio = proximo_inicio
-            contador += 1
 
     return chunks

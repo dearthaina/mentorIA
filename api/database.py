@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,6 +13,11 @@ if not DATABASE_URL:
     raise ValueError("DATABASE_URL não foi configurada.")
 
 engine = create_engine(DATABASE_URL)
+
+@event.listens_for(engine, "connect")
+def configurar_search_path(dbapi_connection, connection_record):
+    with dbapi_connection.cursor() as cursor:
+        cursor.execute("SET search_path TO public, extensions")
 
 SessionLocal = sessionmaker(
     autocommit=False,
