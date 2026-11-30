@@ -64,4 +64,4 @@ for resultado in resultados:
     print(f"Página: {resultado['pagina']}")
     print(f"Chunk: {resultado['chunk']}")
     print(f"Similaridade: {resultado['similaridade']:.4f}")
-    print(resultado["texto"])
+    print(resultado["texto"]) 

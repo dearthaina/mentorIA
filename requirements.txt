@@ -14,4 +14,5 @@ pypdf
 # Inteligência Artificial e RAG
 groq
 google-genai
+pgvector
 faiss-cpu
