@@ -43,7 +43,7 @@ mentorIA/
 │   ├── database.py
 │   ├── supabase_client.py
 │   ├── crud_legado.py     # CRUD antigo, NÃO registrado
-│   └── services/          # storage, PDF, chunks, embeddings, FAISS, LLM
+│   └── services/          # storage, PDF, chunks, embeddings, busca pgvector, LLM
 │
 ├── database/
 │   ├── schema.sql
@@ -201,7 +201,7 @@ Limites de upload: até **5 PDFs** por conversa e **20 MB** por arquivo. O conte
 
 1. Cada PDF é enviado ao Supabase Storage, tem o texto extraído, dividido em chunks e transformado em embeddings (Gemini, em lotes de 50).
 2. Os chunks e embeddings ficam na tabela `documento_chunk` (pgvector).
-3. A cada pergunta, um índice FAISS é montado **em memória** apenas com os chunks dos documentos daquela conversa (`conversa_documento`), garantindo que um aluno nunca recebe trechos de PDFs de outro.
+3. A cada pergunta, o pgvector busca por similaridade de cosseno (`busca_semantica_service.py`) apenas entre os chunks dos documentos daquela conversa (`conversa_documento`), garantindo que um aluno nunca recebe trechos de PDFs de outro. Em perguntas de acompanhamento ("explique o primeiro"), uma segunda busca inclui a pergunta e a resposta anteriores, e os resultados são unidos.
 4. Os trechos mais relevantes e as últimas mensagens da conversa são enviados ao Groq, que gera a resposta.
 
 O CRUD antigo, sem autenticação, foi mantido em `api/crud_legado.py` apenas como referência e **não é registrado** na API.
