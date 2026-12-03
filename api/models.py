@@ -2,6 +2,7 @@
 from sqlalchemy import Column, Integer, String, DateTime, Text, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
+from sqlalchemy.dialects.postgresql import UUID
 from pgvector.sqlalchemy import Vector
 
 from api.database import Base
@@ -14,7 +15,11 @@ class Usuario(Base):
     ra = Column(String(20), unique=True, nullable=False)
     nome = Column(String(100), nullable=False)
     email = Column(String(150), unique=True, nullable=False)
-    senha_hash = Column(String(255), nullable=False)
+    # Alunos que entram pelo Google não possuem senha local
+    # (ver database/migracao_01_auth.sql)
+    senha_hash = Column(String(255), nullable=True)
+    # Id do usuário no Supabase Auth
+    auth_uid = Column(UUID(as_uuid=True), unique=True, nullable=True)
     data_cadastro = Column(DateTime, server_default=func.now())
     documentos = relationship("Documento", back_populates="usuario")
     conversas = relationship("Conversa", back_populates="usuario")

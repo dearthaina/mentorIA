@@ -1,6 +1,7 @@
 import os
 
 from dotenv import load_dotenv
+import groq
 from groq import Groq
 
 load_dotenv()
@@ -14,13 +15,76 @@ cliente = Groq(api_key=API_KEY)
 
 MODELO = "openai/gpt-oss-20b"
 
-def gerar_resposta(pergunta, trechos):
+# O gpt-oss é um modelo de raciocínio: os tokens de raciocínio contam no
+# limite de max_completion_tokens. Com limite baixo, a resposta final pode
+# voltar vazia. Por isso usamos raciocínio "low" e um limite com folga.
+ESFORCO_RACIOCINIO = "low"
+MAX_TOKENS = 2048
+
+# Quantas mensagens anteriores da conversa são enviadas ao modelo
+# para permitir perguntas de acompanhamento.
+MAX_HISTORICO = 6
+MAX_CARACTERES_HISTORICO = 1500
+
+
+class ErroLLM(Exception):
+    """Falha ao gerar resposta, com mensagem pronta para o usuário."""
+
+    def __init__(self, mensagem: str, limite_atingido: bool = False):
+        super().__init__(mensagem)
+        self.limite_atingido = limite_atingido
+
+
+def _montar_historico(historico):
+    mensagens = []
+
+    for item in (historico or [])[-MAX_HISTORICO:]:
+        papel = "assistant" if item["origem"] == "ia" else "user"
+        conteudo = item["conteudo"][:MAX_CARACTERES_HISTORICO]
+
+        mensagens.append({"role": papel, "content": conteudo})
+
+    return mensagens
+
+
+def _chamar_modelo(mensagens):
+    try:
+        resposta = cliente.chat.completions.create(
+            model=MODELO,
+            messages=mensagens,
+            temperature=0.2,
+            max_completion_tokens=MAX_TOKENS,
+            reasoning_effort=ESFORCO_RACIOCINIO
+        )
+
+    except groq.RateLimitError as erro:
+        raise ErroLLM(
+            "O limite de uso do serviço de respostas (Groq) foi atingido. "
+            "Aguarde alguns instantes e tente novamente.",
+            limite_atingido=True
+        ) from erro
+
+    except groq.APIError as erro:
+        raise ErroLLM(
+            "O serviço de respostas (Groq) está indisponível no momento. "
+            "Tente novamente em instantes."
+        ) from erro
+
+    return (resposta.choices[0].message.content or "").strip()
+
+
+def gerar_resposta(pergunta, trechos, historico=None):
     if not trechos:
         return "Não encontrei informações suficientes no documento para responder a essa pergunta."
 
     contexto = ""
 
     for trecho in trechos:
+        documento = trecho.get("documento")
+
+        if documento:
+            contexto += f"\nDocumento: {documento}"
+
         contexto += (
             f"\nPágina: {trecho['pagina']}\n"
             f"Trecho: {trecho['texto']}\n"
@@ -143,20 +207,29 @@ def gerar_resposta(pergunta, trechos):
     Responda com base no contexto apresentado.
     """
 
-    resposta = cliente.chat.completions.create(
-        model=MODELO,
-        messages=[
-            {
-                "role": "system",
-                "content": instrucao
-            },
-            {
-                "role": "user",
-                "content": mensagem
-            }
-        ],
-        temperature=0.2,
-        max_completion_tokens=700
-    )
+    mensagens = [
+        {
+            "role": "system",
+            "content": instrucao
+        },
+        *_montar_historico(historico),
+        {
+            "role": "user",
+            "content": mensagem
+        }
+    ]
 
-    return resposta.choices[0].message.content
+    resposta = _chamar_modelo(mensagens)
+
+    # Proteção extra: se o modelo gastar todos os tokens raciocinando,
+    # tenta mais uma vez antes de desistir.
+    if not resposta:
+        resposta = _chamar_modelo(mensagens)
+
+    if not resposta:
+        raise ErroLLM(
+            "O MentorIA não conseguiu gerar uma resposta agora. "
+            "Tente reformular a pergunta."
+        )
+
+    return resposta

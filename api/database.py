@@ -19,6 +19,11 @@ def configurar_search_path(dbapi_connection, connection_record):
     with dbapi_connection.cursor() as cursor:
         cursor.execute("SET search_path TO public, extensions")
 
+    # Sem o commit, o SET fica preso numa transação implícita que é
+    # desfeita (rollback) quando a conexão volta ao pool; as próximas
+    # sessões perderiam o search_path e o tipo "vector".
+    dbapi_connection.commit()
+
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,

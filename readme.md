@@ -36,14 +36,22 @@ A ideia é que o estudante possa:
 mentorIA/
 │
 ├── api/
-│   ├── main.py
+│   ├── main.py            # endpoints autenticados
+│   ├── auth.py            # validação do token Supabase e domínio @eniac.edu.br
+│   ├── schemas.py
 │   ├── models.py
 │   ├── database.py
-│   └── security.py
+│   ├── supabase_client.py
+│   ├── crud_legado.py     # CRUD antigo, NÃO registrado
+│   └── services/          # storage, PDF, chunks, embeddings, FAISS, LLM
 │
 ├── database/
-│   └── schema.sql
-│   └── inserts.sql
+│   ├── schema.sql
+│   ├── inserts.sql
+│   └── migracao_01_auth.sql
+│
+├── frontend/              # Angular
+├── sandbox/               # scripts de teste manual
 │
 ├── requirements.txt
 ├── .env
@@ -110,19 +118,28 @@ DATABASE_URL=sua_url_de_conexao
 
 O arquivo `.env` contém informações de acesso ao banco de dados e não deve ser enviado para o GitHub.
 
+Além de `DATABASE_URL`, a API usa `SUPABASE_URL`, `SUPABASE_KEY`, `GEMINI_API_KEY` e `GROQ_API_KEY`.
+Opcionalmente, `FRONTEND_ORIGINS` define as origens liberadas no CORS (separadas por vírgula; padrão `http://localhost:4200`).
+
+## Migração de autenticação
+
+Antes de usar o login com Google, execute uma vez no SQL Editor do Supabase:
+
+```text
+database/migracao_01_auth.sql
+```
+
+Ela permite `senha_hash` nulo e cria a coluna `usuario.auth_uid`.
+
 # Executando a API
 
-Entre na pasta `api`:
+Com o ambiente virtual ativado, execute **a partir da raiz do projeto**:
 
 ```powershell
-cd api
+uvicorn api.main:app --reload
 ```
 
-Com o ambiente virtual ativado, execute:
-
-```powershell
-uvicorn main:app --reload
-```
+Todos os imports usam o prefixo `api.` (ex.: `from api.models import Usuario`), por isso o comando deve ser executado da raiz.
 
 A API ficará disponível em:
 
@@ -140,54 +157,54 @@ Acesse:
 http://127.0.0.1:8000/docs
 ```
 
-No Swagger é possível realizar os testes de:
-
-* criação;
-* consulta;
-* alteração;
-* exclusão.
+Para testar rotas protegidas no Swagger, use o botão **Authorize** com o access token do Supabase.
 
 # Endpoints da API
 
-## Usuários
+## Autenticação
+
+O login é feito no frontend com o Google, via Supabase Auth. Toda rota (exceto `GET /`) exige o cabeçalho:
+
+```text
+Authorization: Bearer <access token do Supabase>
+```
+
+O servidor valida o token no Supabase e aceita apenas e-mails `@eniac.edu.br`.
+
+| Situação | Código |
+| -------- | ------ |
+| Sem token, token inválido ou expirado | 401 |
+| E-mail fora de `@eniac.edu.br` | 403 |
+| Login válido, mas RA ainda não cadastrado | 403 (`codigo: cadastro_pendente`) |
+| Conversa inexistente ou de outro usuário | 404 |
+
+## Sessão e cadastro
 
 | Método | Endpoint | Função |
 | ------ | -------- | ------ |
-| POST | `/usuarios` | Criar usuário |
-| GET | `/usuarios` | Listar usuários |
-| GET | `/usuarios/{id_usuario}` | Consultar usuário |
-| PUT | `/usuarios/{id_usuario}` | Atualizar usuário |
-| DELETE | `/usuarios/{id_usuario}` | Excluir usuário |
-
-## Documentos
-
-| Método | Endpoint | Função |
-| ------ | -------- | ------ |
-| POST | `/documentos` | Criar documento |
-| GET | `/documentos` | Listar documentos |
-| GET | `/documentos/{id_documento}` | Consultar documento |
-| PUT | `/documentos/{id_documento}` | Atualizar documento |
-| DELETE | `/documentos/{id_documento}` | Excluir documento |
+| GET | `/me` | Dados do login e se o cadastro (RA) já foi concluído |
+| POST | `/me/cadastro` | Primeiro acesso: informa o RA (`{"ra": "...", "nome": "opcional"}`) |
 
 ## Conversas
 
 | Método | Endpoint | Função |
 | ------ | -------- | ------ |
-| POST | `/conversas` | Criar conversa |
-| GET | `/conversas` | Listar conversas |
-| GET | `/conversas/{id_conversa}` | Consultar conversa |
-| PUT | `/conversas/{id_conversa}` | Atualizar conversa |
-| DELETE | `/conversas/{id_conversa}` | Excluir conversa |
+| POST | `/conversas` | Cria conversa a partir de PDFs (`multipart/form-data`: `arquivos`, `titulo` opcional) |
+| GET | `/conversas` | Lista as conversas do aluno |
+| GET | `/conversas/{id_conversa}` | Consulta uma conversa e seus documentos |
+| GET | `/conversas/{id_conversa}/mensagens` | Histórico de mensagens |
+| POST | `/conversas/{id_conversa}/perguntas` | Faz uma pergunta (`{"pergunta": "..."}`) e recebe a resposta com as fontes |
 
-## Mensagens
+Limites de upload: até **5 PDFs** por conversa e **20 MB** por arquivo. O conteúdo é conferido (assinatura `%PDF-`), não só a extensão.
 
-| Método | Endpoint | Função |
-| ------ | -------- | ------ |
-| POST | `/mensagens` | Criar mensagem |
-| GET | `/mensagens` | Listar mensagens |
-| GET | `/mensagens/{id_mensagem}` | Consultar mensagem |
-| PUT | `/mensagens/{id_mensagem}` | Atualizar mensagem |
-| DELETE | `/mensagens/{id_mensagem}` | Excluir mensagem |
+## Como a resposta é gerada (RAG)
+
+1. Cada PDF é enviado ao Supabase Storage, tem o texto extraído, dividido em chunks e transformado em embeddings (Gemini, em lotes de 50).
+2. Os chunks e embeddings ficam na tabela `documento_chunk` (pgvector).
+3. A cada pergunta, um índice FAISS é montado **em memória** apenas com os chunks dos documentos daquela conversa (`conversa_documento`), garantindo que um aluno nunca recebe trechos de PDFs de outro.
+4. Os trechos mais relevantes e as últimas mensagens da conversa são enviados ao Groq, que gera a resposta.
+
+O CRUD antigo, sem autenticação, foi mantido em `api/crud_legado.py` apenas como referência e **não é registrado** na API.
 
 # Banco de dados
 

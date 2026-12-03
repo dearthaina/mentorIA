@@ -1,19 +1,26 @@
+# Versões validadas em 2026-12-02 (Python 3.14)
+
 # Backend
-fastapi>=0.100.0
-uvicorn>=0.22.0
-sqlalchemy>=2.0.0
-psycopg2-binary>=2.9.0
-python-dotenv>=1.0.0
-pydantic>=2.0.0
-bcrypt>=4.0.0
-supabase
+fastapi==0.141.1
+starlette==1.7.0
+uvicorn==0.54.0
+sqlalchemy==2.1.1
+psycopg2-binary==2.9.13
+python-dotenv==1.2.3
+pydantic==2.13.5
+bcrypt==5.0.0
+supabase==2.34.1
+# Exigidas pelo supabase (versões mais novas foram rebaixadas por ele)
+httpx==0.28.1
+websockets==15.0.1
 
 # Processamento de documentos
-python-multipart
-pypdf
+python-multipart==0.0.34
+pypdf==7.2.0
 
 # Inteligência Artificial e RAG
-groq
-google-genai
-pgvector
-faiss-cpu
+groq==1.7.0
+google-genai==3.6.1
+pgvector==0.5.1
+faiss-cpu==1.16.0
+numpy==2.5.5
