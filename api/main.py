@@ -4,7 +4,7 @@ API do MentorIA.
 Executar a partir da RAIZ do projeto:
     uvicorn api.main:app --reload
 
-Todas as rotas (exceto GET /) exigem o access token do Supabase
+Todas as rotas (exceto GET / e GET /health) exigem o access token do Supabase
 no cabeçalho Authorization: Bearer <token>.
 
 O CRUD antigo, sem autenticação, foi movido para api/crud_legado.py
@@ -57,9 +57,12 @@ from api.services.llm_service import MAX_HISTORICO, ErroLLM, gerar_resposta
 
 app = FastAPI(title="MentorIA API")
 
+# Endereços do frontend separados por vírgula, ex.:
+# FRONTEND_ORIGIN=https://mentoria.vercel.app,http://localhost:4200
+# A barra final é removida, porque o navegador envia a origem sem ela.
 ORIGENS_FRONTEND = [
-    origem.strip()
-    for origem in os.getenv("FRONTEND_ORIGINS", "http://localhost:4200").split(",")
+    origem.strip().rstrip("/")
+    for origem in os.getenv("FRONTEND_ORIGIN", "http://localhost:4200").split(",")
     if origem.strip()
 ]
 
@@ -217,6 +220,12 @@ def _conversa_saida(conversa: Conversa) -> ConversaSaida:
 @app.get("/")
 def raiz():
     return {"mensagem": "API MentorIA funcionando!"}
+
+
+@app.get("/health")
+def health():
+    """Verificação do Render: sem login e sem acessar o banco."""
+    return {"status": "ok"}
 
 
 # =========================
