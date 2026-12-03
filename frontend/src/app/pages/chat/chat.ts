@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { marked } from 'marked';
 
@@ -42,6 +42,7 @@ export class Chat implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly rota = inject(ActivatedRoute);
   private readonly location = inject(Location);
+  private readonly router = inject(Router);
   private inscricao?: Subscription;
 
   private readonly areaMensagens = viewChild<ElementRef<HTMLElement>>('areaMensagens');
@@ -107,6 +108,29 @@ export class Chat implements OnInit, OnDestroy {
       this.erro.set(mensagemDeErro(erro));
     } finally {
       this.carregando.set(false);
+    }
+  }
+
+  novaConversa(): void {
+    // Veio de /chat/:id pela rota: o router troca de rota e recria a tela limpa
+    if (this.rota.snapshot.paramMap.get('id')) {
+      this.router.navigate(['/chat']);
+      return;
+    }
+
+    // Já está na rota /chat (o router ignora navegar para a mesma URL): limpa na mão
+    this.conversa.set(null);
+    this.mensagens.set([]);
+    this.selectedFiles.set([]);
+    this.pergunta = '';
+    this.erro.set(null);
+    this.carregando.set(false);
+    this.processando.set(false);
+    this.pensando.set(false);
+
+    // Conversa criada nesta tela trocou a URL para /chat/:id via replaceState
+    if (this.location.path() !== '/chat') {
+      this.location.replaceState('/chat');
     }
   }
 
