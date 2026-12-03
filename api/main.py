@@ -40,7 +40,7 @@ from api.schemas import (
     SessaoSaida,
     UsuarioSaida
 )
-from api.services.busca_service import buscar_trechos_da_conversa
+from api.services.busca_semantica_service import buscar_trechos_da_conversa
 from api.services.conversa_service import (
     MAXIMO_ARQUIVOS,
     TAMANHO_MAXIMO_BYTES,
