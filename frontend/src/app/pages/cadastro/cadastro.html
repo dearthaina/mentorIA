@@ -1,0 +1,185 @@
+
+<div class="min-h-screen flex flex-col justify-between bg-background text-on-surface">
+
+  <!-- Cabeçalho -->
+  <header class="w-full bg-surface-container-lowest/80 shadow-sm">
+    <div class="h-16 max-w-7xl mx-auto px-gutter flex items-center">
+
+      <div class="flex items-center gap-space-sm">
+        <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center text-white">
+          <span class="material-symbols-outlined">school</span>
+        </div>
+
+        <div class="flex flex-col">
+          <span class="font-headline-sm text-headline-sm text-primary">MentorIA</span>
+          <span class="font-label-sm text-label-sm text-secondary">University AI Ecosystem</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Área principal -->
+  <main class="flex-1 flex items-center justify-center p-gutter">
+
+    <div class="w-full max-w-md">
+
+      <div class="bg-surface-container-lowest rounded-xl shadow-xl p-space-lg sm:p-space-xl">
+
+        <div class="flex flex-col items-center text-center mb-space-lg">
+          <h1 class="font-headline-lg text-headline-lg text-primary">
+            Criar conta
+          </h1>
+
+          <p class="font-body-md text-body-md text-secondary mt-space-xs">
+            Faça seu cadastro para acessar o MentorIA
+          </p>
+        </div>
+
+        <!-- Formulário -->
+        <form class="flex flex-col gap-space-md" (ngSubmit)="cadastrar()">
+
+          <!-- Nome -->
+          <div class="flex flex-col gap-1">
+            <label for="nome" class="font-label-md text-label-md text-on-surface">
+              Nome completo
+            </label>
+
+            <input
+              id="nome"
+              name="nome"
+              [(ngModel)]="nome"
+              type="text"
+              placeholder="Digite seu nome completo"
+              autocomplete="name"
+              required
+              class="w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-primary"
+            />
+          </div>
+
+          <!-- RA -->
+          <div class="flex flex-col gap-1">
+            <label for="ra" class="font-label-md text-label-md text-on-surface">
+              Registro Acadêmico (RA)
+            </label>
+
+            <input
+              id="ra"
+              name="ra"
+              [(ngModel)]="ra"
+              type="text"
+              placeholder="Digite seu RA"
+              required
+              class="w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-primary"
+            />
+          </div>
+
+          <!-- E-mail -->
+          <div class="flex flex-col gap-1">
+            <label for="email" class="font-label-md text-label-md text-on-surface">
+              E-mail institucional
+            </label>
+
+            <input
+              id="email"
+              name="email"
+              [(ngModel)]="email"
+              type="email"
+              placeholder="seuemail@eniac.edu.br"
+              autocomplete="email"
+              required
+              pattern="^[^@\s]+@eniac\.edu\.br$"
+              title="Utilize um e-mail institucional @eniac.edu.br"
+              class="w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-primary"
+            />
+
+            <p class="font-label-sm text-label-sm text-secondary">
+              Somente e-mails com domínio @eniac.edu.br são aceitos.
+            </p>
+          </div>
+
+          <!-- Senha -->
+          <div class="flex flex-col gap-1">
+            <label for="senha" class="font-label-md text-label-md text-on-surface">
+              Senha
+            </label>
+
+            <input
+              id="senha"
+              name="senha"
+              [(ngModel)]="senha"
+              type="password"
+              placeholder="Crie uma senha"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              class="w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-primary"
+            />
+          </div>
+
+          <!-- Confirmar senha -->
+          <div class="flex flex-col gap-1">
+            <label for="confirmarSenha" class="font-label-md text-label-md text-on-surface">
+              Confirmar senha
+            </label>
+
+            <input
+              id="confirmarSenha"
+              name="confirmarSenha"
+              [(ngModel)]="confirmarSenha"
+              type="password"
+              placeholder="Digite sua senha novamente"
+              autocomplete="new-password"
+              required
+              minlength="8"
+              class="w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-on-surface outline-none focus:border-primary"
+            />
+          </div>
+
+          <!-- Botão -->
+          <button
+            type="submit"
+            class="w-full bg-primary hover:bg-primary-container rounded-lg py-3 px-space-md font-label-md text-label-md text-white shadow-sm transition-colors"
+          >
+            Criar conta
+          </button>
+
+        </form>
+
+        <!-- Confirmação -->
+        <p class="font-label-sm text-label-sm text-secondary text-center mt-space-md">
+          Após o cadastro, você receberá um e-mail para confirmar sua conta.
+        </p>
+
+        <!-- Login -->
+        <div class="text-center mt-space-lg">
+          <p class="font-body-sm text-body-sm text-secondary">
+            Já possui uma conta?
+
+            <a
+              routerLink="/login"
+              class="text-primary font-semibold hover:underline"
+            >
+              Entrar
+            </a>
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="w-full py-space-md">
+    <div class="max-w-7xl mx-auto px-gutter flex flex-col sm:flex-row items-center justify-between gap-space-xs text-center">
+
+      <p class="font-body-sm text-body-sm text-secondary">
+        © 2026 MentorIA. Academic Integrity &amp; Neural Mentorship Platform.
+      </p>
+
+    </div>
+  </footer>
+
+</div>
