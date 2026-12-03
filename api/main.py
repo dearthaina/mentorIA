@@ -40,7 +40,10 @@ from api.schemas import (
     SessaoSaida,
     UsuarioSaida
 )
-from api.services.busca_service import QUANTIDADE_TRECHOS, buscar_trechos_da_conversa
+from api.services.busca_semantica_service import (
+    QUANTIDADE_TRECHOS,
+    buscar_trechos_da_conversa
+)
 from api.services.conversa_service import (
     MAXIMO_ARQUIVOS,
     TAMANHO_MAXIMO_BYTES,
@@ -182,7 +185,7 @@ def _buscar_trechos_com_contexto(
     unidos: dict[tuple, dict] = {}
 
     for trecho in trechos + trechos_contexto:
-        chave = (trecho["id_documento"], trecho["chunk"])
+        chave = trecho["id_chunk"]
 
         if chave not in unidos or trecho["similaridade"] > unidos[chave]["similaridade"]:
             unidos[chave] = trecho
