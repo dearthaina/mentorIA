@@ -8,8 +8,8 @@ export const environment = {
   supabaseUrl: 'https://jooszkvzdbnbgfthkuhx.supabase.co',
   supabaseAnonKey: 'sb_publishable_1ur6pIk-wmqKnrFUwcr0Kw_Rm_pv_rO',
 
-  // TROQUE pelo endereço da API no Render (sem barra no final)
-  apiUrl: 'https://mentoria-api.onrender.com',
+  // Endereço da API no Render (sem barra no final)
+  apiUrl: 'https://mentoria-vkk8.onrender.com',
 
   // Domínio aceito no login (o backend também valida)
   dominioInstitucional: 'eniac.edu.br',
