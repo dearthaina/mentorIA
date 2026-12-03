@@ -1,34 +1,7 @@
 
 <div class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between">
 
-  <!-- Cabeçalho -->
-  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
-
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-white text-[20px]">school</span>
-        </div>
-        <span class="font-headline-sm text-primary tracking-tight font-semibold">MentorIA</span>
-      </div>
-
-      <nav class="flex items-center gap-2 bg-surface-container-lowest p-1 rounded-xl shadow-sm">
-        <a href="#" class="px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-          Chat
-        </a>
-        <a href="#" class="px-4 py-2 rounded-lg text-primary font-bold bg-surface-container-low">
-          History
-        </a>
-      </nav>
-
-      <div class="flex items-center gap-4">
-        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-white text-[18px]">person</span>
-        </div>
-      </div>
-
-    </div>
-  </header>
+  <app-cabecalho ativo="historico" />
 
   <!-- Conteúdo principal -->
   <main class="w-full pt-16 flex-1 bg-background">
@@ -41,7 +14,7 @@
 
           <div class="flex items-center gap-4">
 
-            <a href="#" class="group inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container transition-all">
+            <a routerLink="/home" class="group inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-primary hover:bg-surface-container transition-all">
               <span class="material-symbols-outlined text-[20px] transition-transform group-hover:-translate-x-0.5">
                 arrow_back
               </span>
@@ -55,7 +28,7 @@
                 Histórico de Conversas
               </h1>
               <p class="text-sm text-on-surface-variant">
-                Suas sessões acadêmicas anteriores e pesquisas registradas
+                Suas sessões de estudo anteriores
               </p>
             </div>
 
@@ -72,128 +45,62 @@
 
         </div>
 
+        @if (carregando()) {
+          <p class="text-sm text-on-surface-variant">Carregando conversas...</p>
+        }
+
+        @if (erro()) {
+          <div role="alert" class="rounded-lg bg-error-container text-on-error-container px-4 py-3 text-sm">
+            {{ erro() }}
+          </div>
+        }
+
         <!-- Lista de conversas -->
         <div class="flex flex-col gap-3.5">
 
-          <!-- Conversa 1 -->
-          <a href="#" class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all">
+          @for (conversa of conversas(); track conversa.id_conversa) {
+            <a [routerLink]="['/chat', conversa.id_conversa]" class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all">
 
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
-                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
-              </div>
-
-              <div class="flex flex-col min-w-0">
-                <div class="flex items-center gap-2.5 flex-wrap">
-                  <span class="font-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 1</span>
-                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-xs">Recente</span>
+              <div class="flex items-start sm:items-center gap-4 min-w-0">
+                <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
+                  <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
                 </div>
 
-                <p class="text-sm text-on-surface-variant line-clamp-1 mt-0.5">
-                  Análise crítica de metodologia científica e citações primárias da tese
-                </p>
-              </div>
-            </div>
+                <div class="flex flex-col min-w-0">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="font-headline-sm text-on-surface group-hover:text-primary transition-colors truncate">{{ conversa.titulo }}</span>
+                    @if (recente(conversa)) {
+                      <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-xs">Recente</span>
+                    }
+                  </div>
 
-            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
-              <div class="flex flex-col items-start sm:items-end">
-                <span class="font-mono text-sm text-on-surface-variant">Hoje, 14:32</span>
-                <span class="text-xs text-outline">12 mensagens</span>
-              </div>
-              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
-            </div>
-
-          </a>
-
-          <!-- Conversa 2 -->
-          <a href="#" class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all">
-
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
-                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+                  <p class="text-sm text-on-surface-variant line-clamp-1 mt-0.5">
+                    {{ nomesDocumentos(conversa) }}
+                  </p>
+                </div>
               </div>
 
-              <div class="flex flex-col min-w-0">
-                <span class="font-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 2</span>
-                <p class="text-sm text-on-surface-variant line-clamp-1 mt-0.5">
-                  Revisão bibliográfica: Epistemologia contemporânea e teorias de aprendizagem
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
-              <div class="flex flex-col items-start sm:items-end">
-                <span class="font-mono text-sm text-on-surface-variant">Ontem, 18:10</span>
-                <span class="text-xs text-outline">8 mensagens</span>
-              </div>
-              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
-            </div>
-
-          </a>
-
-          <!-- Conversa 3 -->
-          <a href="#" class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all">
-
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
-                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+              <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
+                <div class="flex flex-col items-start sm:items-end">
+                  <span class="font-mono text-sm text-on-surface-variant whitespace-nowrap">{{ formatarData(conversa.data_atualizacao) }}</span>
+                  <span class="text-xs text-outline">
+                    {{ conversa.documentos.length }} {{ conversa.documentos.length === 1 ? 'documento' : 'documentos' }}
+                  </span>
+                </div>
+                <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
               </div>
 
-              <div class="flex flex-col min-w-0">
-                <span class="font-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 3</span>
-                <p class="text-sm text-on-surface-variant line-clamp-1 mt-0.5">
-                  Estruturação dos tópicos para seminário de pós-graduação
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
-              <div class="flex flex-col items-start sm:items-end">
-                <span class="font-mono text-sm text-on-surface-variant">24 Out, 10:15</span>
-                <span class="text-xs text-outline">19 mensagens</span>
-              </div>
-              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
-            </div>
-
-          </a>
-
-          <!-- Conversa 4 -->
-          <a href="#" class="group relative flex flex-col sm:flex-row sm:items-center justify-between p-5 rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md hover:bg-surface-container-low transition-all">
-
-            <div class="flex items-start sm:items-center gap-4">
-              <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors flex-shrink-0 mt-0.5 sm:mt-0">
-                <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
-              </div>
-
-              <div class="flex flex-col min-w-0">
-                <span class="font-headline-sm text-on-surface group-hover:text-primary transition-colors">Conversa 4</span>
-                <p class="text-sm text-on-surface-variant line-clamp-1 mt-0.5">
-                  Validação de hipóteses estatísticas e modelos preditivos
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:justify-end gap-4 mt-3 sm:mt-0 pl-14 sm:pl-0">
-              <div class="flex flex-col items-start sm:items-end">
-                <span class="font-mono text-sm text-on-surface-variant">21 Out, 09:40</span>
-                <span class="text-xs text-outline">5 mensagens</span>
-              </div>
-              <span class="material-symbols-outlined text-outline group-hover:text-primary transition-transform group-hover:translate-x-1 text-[20px]">arrow_forward</span>
-            </div>
-
-          </a>
+            </a>
+          }
 
         </div>
 
         <!-- Informações do histórico -->
-        <div class="flex items-center justify-between pt-4 text-outline text-xs">
-          <span>4 conversas salvas na nuvem</span>
-
-          <div class="flex items-center gap-1 text-primary cursor-pointer hover:underline">
-            <span class="material-symbols-outlined text-[16px]">tune</span>
-            <span>Filtrar por data</span>
+        @if (conversas().length) {
+          <div class="flex items-center justify-between pt-4 text-outline text-xs">
+            <span>{{ conversas().length }} {{ conversas().length === 1 ? 'conversa salva' : 'conversas salvas' }}</span>
           </div>
-        </div>
+        }
 
       </div>
     </div>
@@ -204,7 +111,7 @@
     <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
 
       <p class="text-sm text-on-surface-variant">
-        © 2025 MentorIA. Academic Precision &amp; Intellectual Guidance.
+        © 2026 MentorIA. Academic Precision &amp; Intellectual Guidance.
       </p>
 
       <div class="flex items-center gap-6">
@@ -216,7 +123,7 @@
   </footer>
 
   <!-- Pop-up de histórico vazio -->
-  @if (semConversas) {
+  @if (semConversas()) {
     <app-historico-vazio
       (novaConversa)="iniciarNovaConversa()"
     />

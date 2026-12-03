@@ -1,0 +1,45 @@
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-sm">
+  <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+
+    <!-- Logo -->
+    <a routerLink="/home" class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-white">school</span>
+      </div>
+      <span class="font-headline-sm text-primary font-semibold">MentorIA</span>
+    </a>
+
+    <!-- Navegação -->
+    <nav class="flex items-center gap-2 bg-surface-container-lowest p-1 rounded-xl">
+      <a
+        routerLink="/chat"
+        class="px-4 py-2 rounded-lg transition-colors"
+        [class]="ativo() === 'chat' ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low'"
+      >
+        Chat
+      </a>
+      <a
+        routerLink="/historico"
+        class="px-4 py-2 rounded-lg transition-colors"
+        [class]="ativo() === 'historico' ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low'"
+      >
+        Histórico
+      </a>
+    </nav>
+
+    <!-- Perfil -->
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline text-sm text-on-surface-variant">{{ primeiroNome() }}</span>
+      <button
+        type="button"
+        (click)="sair()"
+        title="Sair"
+        aria-label="Sair"
+        class="w-8 h-8 rounded-full bg-primary flex items-center justify-center hover:opacity-90"
+      >
+        <span class="material-symbols-outlined text-white text-lg">logout</span>
+      </button>
+    </div>
+
+  </div>
+</header>

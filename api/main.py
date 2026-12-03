@@ -40,7 +40,7 @@ from api.schemas import (
     SessaoSaida,
     UsuarioSaida
 )
-from api.services.busca_service import buscar_trechos_da_conversa
+from api.services.busca_service import QUANTIDADE_TRECHOS, buscar_trechos_da_conversa
 from api.services.conversa_service import (
     MAXIMO_ARQUIVOS,
     TAMANHO_MAXIMO_BYTES,
@@ -136,6 +136,62 @@ def _buscar_conversa_do_usuario(
         )
 
     return conversa
+
+
+CONTEXTO_RESPOSTA_ANTERIOR = 400
+
+
+def _buscar_trechos_com_contexto(
+    db: Session,
+    id_conversa: int,
+    pergunta: str,
+    historico: list[dict]
+) -> list[dict]:
+    """
+    Perguntas de acompanhamento ("explique o primeiro deles") não dizem
+    o assunto. Por isso, além da busca pela pergunta atual, fazemos uma
+    segunda busca com a troca anterior (pergunta + início da resposta)
+    junto da pergunta atual, e unimos os resultados.
+    """
+    trechos = buscar_trechos_da_conversa(
+        db, id_conversa, gerar_embedding_pergunta(pergunta)
+    )
+
+    ultima_pergunta = next(
+        (m["conteudo"] for m in reversed(historico) if m["origem"] == "usuario"),
+        None
+    )
+
+    if not ultima_pergunta:
+        return trechos
+
+    ultima_resposta = next(
+        (m["conteudo"] for m in reversed(historico) if m["origem"] == "ia"),
+        ""
+    )
+    consulta_contextual = (
+        f"{ultima_pergunta}\n"
+        f"{ultima_resposta[:CONTEXTO_RESPOSTA_ANTERIOR]}\n"
+        f"{pergunta}"
+    )
+    trechos_contexto = buscar_trechos_da_conversa(
+        db, id_conversa, gerar_embedding_pergunta(consulta_contextual)
+    )
+
+    # Une as duas buscas, sem repetir trechos, mantendo a maior similaridade
+    unidos: dict[tuple, dict] = {}
+
+    for trecho in trechos + trechos_contexto:
+        chave = (trecho["id_documento"], trecho["chunk"])
+
+        if chave not in unidos or trecho["similaridade"] > unidos[chave]["similaridade"]:
+            unidos[chave] = trecho
+
+    return sorted(
+        unidos.values(),
+        key=lambda trecho: trecho["similaridade"],
+        reverse=True
+    )[:QUANTIDADE_TRECHOS]
 
 
 def _conversa_saida(conversa: Conversa) -> ConversaSaida:
@@ -355,8 +411,9 @@ def perguntar(
     ]
 
     try:
-        vetor_pergunta = gerar_embedding_pergunta(dados.pergunta)
-        trechos = buscar_trechos_da_conversa(db, id_conversa, vetor_pergunta)
+        trechos = _buscar_trechos_com_contexto(
+            db, id_conversa, dados.pergunta, historico
+        )
         texto_resposta = gerar_resposta(dados.pergunta, trechos, historico)
 
     except Exception as erro:

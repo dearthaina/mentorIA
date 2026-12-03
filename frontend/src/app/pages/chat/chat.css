@@ -1,0 +1,69 @@
+/* Formatação do markdown das respostas da IA (o Tailwind remove os estilos padrão).
+   ::ng-deep é necessário porque o conteúdo vem de [innerHTML]. */
+
+:host ::ng-deep .resposta-ia {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+:host ::ng-deep .resposta-ia > * + * {
+  margin-top: 0.6rem;
+}
+
+:host ::ng-deep .resposta-ia h1,
+:host ::ng-deep .resposta-ia h2,
+:host ::ng-deep .resposta-ia h3,
+:host ::ng-deep .resposta-ia h4 {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+:host ::ng-deep .resposta-ia ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+:host ::ng-deep .resposta-ia ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+:host ::ng-deep .resposta-ia li + li {
+  margin-top: 0.25rem;
+}
+
+:host ::ng-deep .resposta-ia strong {
+  font-weight: 600;
+}
+
+:host ::ng-deep .resposta-ia code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+:host ::ng-deep .resposta-ia hr {
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+:host ::ng-deep .resposta-ia table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+:host ::ng-deep .resposta-ia th,
+:host ::ng-deep .resposta-ia td {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+:host ::ng-deep .resposta-ia th {
+  background: rgba(0, 0, 0, 0.04);
+  font-weight: 600;
+}

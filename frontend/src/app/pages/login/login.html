@@ -34,9 +34,24 @@
             MentorIA
           </h1>
 
+          @if (erro()) {
+            <div role="alert" class="w-full mb-space-md rounded-lg bg-error-container text-on-error-container px-4 py-3 text-sm text-left">
+              {{ erro() }}
+            </div>
+          }
+
+          @if (!configurado) {
+            <div role="alert" class="w-full mb-space-md rounded-lg bg-error-container text-on-error-container px-4 py-3 text-sm text-left">
+              Configure a URL e a chave anon do Supabase em
+              <code>src/environments/environment.ts</code>.
+            </div>
+          }
+
           <button
             type="button"
-            class="w-full bg-surface-container-low hover:bg-surface-container rounded-lg py-3 px-space-md flex items-center justify-center gap-space-sm font-label-md text-label-md text-on-surface shadow-sm"
+            (click)="entrar()"
+            [disabled]="carregando() || !configurado"
+            class="w-full bg-surface-container-low hover:bg-surface-container rounded-lg py-3 px-space-md flex items-center justify-center gap-space-sm font-label-md text-label-md text-on-surface shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <!-- Ícone Google -->
             <!-- Logo Google -->
@@ -50,7 +65,7 @@
   <path fill="#FBBC05" d="M13.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1V14H6.1C4.7 17 4 20.4 4 24s.7 7 2.1 10l7.5-5.9z"/>
   <path fill="#EA4335" d="M24 10.3c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 4.4 29.5 2 24 2 16.2 2 9.5 7.3 6.1 14l7.5 5.9c1.5-4.3 5.6-9.6 10.4-9.6z"/>
 </svg>
-            <span>Entre com o Google</span>
+            <span>{{ carregando() ? 'Conectando...' : 'Entre com o Google' }}</span>
           </button>
 
           <p class="font-label-sm text-label-sm text-secondary mt-space-xs">

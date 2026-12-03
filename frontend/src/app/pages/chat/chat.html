@@ -1,155 +1,211 @@
 
-<main class="min-h-screen bg-background flex flex-col">
+<main class="h-screen bg-background flex flex-col">
 
-  <!-- Cabeçalho -->
-  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-sm">
-    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
-
-      <!-- Logo -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-          <span class="material-symbols-outlined text-white">school</span>
-        </div>
-        <span class="font-headline-sm text-primary font-semibold">MentorIA</span>
-      </div>
-
-      <!-- Navegação -->
-      <nav class="flex items-center gap-2 bg-surface-container-lowest p-1 rounded-xl">
-        <a href="#" class="px-4 py-2 rounded-lg bg-surface-container-low text-primary font-bold">
-          Chat
-        </a>
-        <a href="#" class="px-4 py-2 rounded-lg text-on-surface-variant">
-          History
-        </a>
-      </nav>
-
-      <!-- Perfil -->
-      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-        <span class="material-symbols-outlined text-white text-lg">person</span>
-      </div>
-
-    </div>
-  </header>
+  <app-cabecalho ativo="chat" />
 
   <!-- Conteúdo principal -->
-  <section class="flex-1 flex flex-col pt-16">
+  <section class="flex-1 min-h-0 flex flex-col pt-16">
 
-    <div class="max-w-4xl w-full mx-auto px-4 sm:px-6 flex-1 flex flex-col">
+    <div class="max-w-4xl w-full mx-auto px-4 sm:px-6 flex-1 min-h-0 flex flex-col">
 
       <!-- Cabeçalho da conversa -->
       <div class="flex items-center justify-between gap-4 py-6 border-b border-outline-variant/30">
 
-        <a href="#" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-low text-primary">
+        <a routerLink="/historico" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-low text-primary">
           <span class="material-symbols-outlined text-lg">arrow_back</span>
           <span class="text-sm font-semibold">Histórico</span>
         </a>
 
-        <div class="flex items-center gap-2">
-          <h1 class="font-headline-sm text-on-surface text-sm sm:text-base">
-            Nova conversa
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="font-headline-sm text-on-surface text-sm sm:text-base truncate">
+            {{ conversa()?.titulo ?? 'Nova conversa' }}
           </h1>
 
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-            Pronta
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-xs whitespace-nowrap">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" [class.animate-pulse]="processando() || pensando()"></span>
+            {{ status() }}
           </span>
         </div>
 
-        <!-- Opções -->
-        <button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low">
-          <span class="material-symbols-outlined">more_vert</span>
-        </button>
+        <!-- Nova conversa -->
+        <a routerLink="/chat" title="Nova conversa" aria-label="Nova conversa"
+           class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low">
+          <span class="material-symbols-outlined">add_comment</span>
+        </a>
 
       </div>
 
-      <!-- Estado inicial -->
-      <div class="flex-1 flex flex-col items-center justify-center text-center px-4 py-12">
-
-        <div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center mb-6">
-          <span class="material-symbols-outlined text-primary text-3xl">
-            upload_file
-          </span>
+      <!-- Documentos da conversa -->
+      @if (conversa(); as atual) {
+        <div class="flex flex-wrap gap-2 pt-4">
+          @for (documento of atual.documentos; track documento.id_documento) {
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low text-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-primary text-base">picture_as_pdf</span>
+              {{ documento.nome_arquivo }}
+            </span>
+          }
         </div>
+      }
 
-        <h2 class="font-headline-sm text-on-surface text-2xl sm:text-3xl font-semibold mb-3">
-          Vamos começar?
-        </h2>
+      <!-- Mensagens -->
+      <div #areaMensagens class="flex-1 min-h-0 overflow-y-auto py-6 flex flex-col gap-5">
 
-        <p class="text-on-surface-variant text-sm sm:text-base max-w-md leading-relaxed">
-          Para iniciar uma conversa com o MentorIA, anexe um documento.
-          A partir dele, você poderá fazer perguntas, esclarecer conceitos
-          e aprofundar seus estudos.
-        </p>
+        @if (carregando()) {
+          <p class="m-auto text-sm text-on-surface-variant">Carregando conversa...</p>
+        } @else if (processando()) {
+          <!-- Processando os PDFs -->
+          <div class="m-auto flex flex-col items-center text-center px-4">
+            <div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center mb-6">
+              <span class="material-symbols-outlined text-primary text-3xl animate-spin">progress_activity</span>
+            </div>
+            <h2 class="font-headline-sm text-on-surface text-xl font-semibold mb-2">Processando seus documentos...</h2>
+            <p class="text-on-surface-variant text-sm max-w-md">
+              Estamos lendo o material e preparando o MentorIA. Isso pode levar até um minuto.
+            </p>
+          </div>
+        } @else if (!conversa()) {
+          <!-- Estado inicial -->
+          <div class="m-auto flex flex-col items-center text-center px-4">
+            <div class="w-16 h-16 rounded-2xl bg-surface-container-low flex items-center justify-center mb-6">
+              <span class="material-symbols-outlined text-primary text-3xl">upload_file</span>
+            </div>
 
-        <p class="text-sm text-on-surface-variant mt-5">
-          O envio de um documento é necessário para iniciar a conversa.
-        </p>
+            <h2 class="font-headline-sm text-on-surface text-2xl sm:text-3xl font-semibold mb-3">
+              Vamos começar?
+            </h2>
 
-        <p class="text-xs text-on-surface-variant mt-2">
-          Formato aceito: PDF
-        </p>
+            <p class="text-on-surface-variant text-sm sm:text-base max-w-md leading-relaxed">
+              Para iniciar uma conversa com o MentorIA, anexe um documento.
+              A partir dele, você poderá fazer perguntas, esclarecer conceitos
+              e aprofundar seus estudos.
+            </p>
+
+            <p class="text-xs text-on-surface-variant mt-4">
+              Formato aceito: PDF · até 5 arquivos · máximo de 20 MB cada
+            </p>
+          </div>
+        } @else if (!mensagens().length && !pensando()) {
+          <div class="m-auto flex flex-col items-center text-center px-4">
+            <span class="material-symbols-outlined text-primary text-4xl mb-3">forum</span>
+            <p class="text-on-surface-variant text-sm max-w-md">
+              Documento pronto! Faça sua primeira pergunta sobre o material.
+            </p>
+          </div>
+        }
+
+        @for (mensagem of mensagens(); track mensagem.id_mensagem) {
+          @if (mensagem.origem === 'usuario') {
+            <div class="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-primary text-white px-4 py-3 text-sm whitespace-pre-wrap break-words">
+              {{ mensagem.conteudo }}
+            </div>
+          } @else {
+            <div class="self-start max-w-[90%] flex gap-3">
+              <div class="w-8 h-8 shrink-0 rounded-lg bg-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-lg">school</span>
+              </div>
+              <div class="min-w-0">
+                <div class="resposta-ia rounded-2xl rounded-tl-sm bg-surface-container-lowest border border-outline-variant/40 px-4 py-3 text-sm text-on-surface"
+                     [innerHTML]="mensagem.html"></div>
+                @if (mensagem.fontes?.length) {
+                  <p class="mt-1.5 px-1 text-xs text-on-surface-variant">
+                    Fontes: {{ paginasPorDocumento(mensagem.fontes!) }}
+                  </p>
+                }
+              </div>
+            </div>
+          }
+        }
+
+        @if (pensando()) {
+          <div class="self-start flex items-center gap-3 text-sm text-on-surface-variant">
+            <div class="w-8 h-8 shrink-0 rounded-lg bg-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-white text-lg">school</span>
+            </div>
+            <span class="animate-pulse">MentorIA está pensando...</span>
+          </div>
+        }
 
       </div>
 
       <!-- Campo de mensagem -->
       <div class="pb-6">
 
+        @if (erro()) {
+          <div role="alert" class="mb-3 flex items-start justify-between gap-3 rounded-lg bg-error-container text-on-error-container px-4 py-3 text-sm">
+            <span>{{ erro() }}</span>
+            <button type="button" (click)="erro.set(null)" aria-label="Fechar aviso" class="shrink-0">
+              <span class="material-symbols-outlined text-lg">close</span>
+            </button>
+          </div>
+        }
+
         <!-- Lista de PDFs anexados -->
-        <div class="max-h-40 overflow-y-auto pr-2 mb-3">
+        @if (selectedFiles().length) {
+          <div class="max-h-40 overflow-y-auto pr-2 mb-3">
 
-          @for (file of selectedFiles; track $index) {
-            <div class="mb-3 flex items-center justify-between gap-3 text-sm text-on-surface-variant">
+            @for (file of selectedFiles(); track $index) {
+              <div class="mb-3 flex items-center justify-between gap-3 text-sm text-on-surface-variant">
 
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="material-symbols-outlined text-primary">picture_as_pdf</span>
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-primary">picture_as_pdf</span>
 
-                <span class="truncate">{{ file.name }}</span>
+                  <span class="truncate">{{ file.name }}</span>
 
-                <span class="text-xs text-on-surface-variant whitespace-nowrap">
-                  {{ formatFileSize(file.size) }}
-                </span>
+                  <span class="text-xs text-on-surface-variant whitespace-nowrap">
+                    {{ formatFileSize(file.size) }}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="removeFile($index)"
+                  [disabled]="processando()"
+                  class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center hover:bg-surface-container-low transition-colors"
+                  aria-label="Remover PDF"
+                >
+                  <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+
               </div>
+            }
 
-              <button
-                type="button"
-                (click)="removeFile($index)"
-                class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center hover:bg-surface-container-low transition-colors"
-                aria-label="Remover PDF"
-              >
-                <span class="material-symbols-outlined text-lg">close</span>
-              </button>
-
-            </div>
-          }
-
-        </div>
+          </div>
+        }
 
         <div class="flex items-center gap-3">
 
-          <!-- Anexo -->
-          <button
-            type="button"
-            (click)="fileInput.click()"
-            class="w-11 h-11 shrink-0 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-primary flex items-center justify-center hover:bg-surface-container-low transition-colors"
-            aria-label="Anexar documento"
-          >
-            <span class="material-symbols-outlined">attach_file</span>
-          </button>
+          <!-- Anexo: só antes de a conversa existir -->
+          @if (!conversa()) {
+            <button
+              type="button"
+              (click)="fileInput.click()"
+              [disabled]="ocupado()"
+              class="w-11 h-11 shrink-0 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-primary flex items-center justify-center hover:bg-surface-container-low transition-colors disabled:opacity-50"
+              aria-label="Anexar documento"
+            >
+              <span class="material-symbols-outlined">attach_file</span>
+            </button>
+          }
 
           <!-- Campo de digitação e envio -->
           <div class="flex-1 min-w-0 bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/40 px-3 py-2 flex items-center gap-2">
 
             <textarea
               rows="1"
-              placeholder="Anexe documentos PDF para iniciar..."
-              class="flex-1 min-w-0 resize-none outline-none bg-transparent text-on-surface text-sm py-2 placeholder:text-on-surface-variant"
+              name="pergunta"
+              [(ngModel)]="pergunta"
+              (keydown.enter)="aoPressionarEnter($event)"
+              [placeholder]="placeholder()"
+              [disabled]="ocupado() || (!conversa() && !selectedFiles().length)"
+              maxlength="2000"
+              class="flex-1 min-w-0 resize-none outline-none bg-transparent text-on-surface text-sm py-2 placeholder:text-on-surface-variant disabled:cursor-not-allowed"
             ></textarea>
 
             <!-- Campo de arquivo invisível -->
             <input
               type="file"
               #fileInput
-              accept="*/*"
+              accept="application/pdf,.pdf"
               multiple
               (change)="onFileSelected($event)"
               class="hidden"
@@ -158,10 +214,12 @@
             <!-- Enviar -->
             <button
               type="button"
-              class="w-9 h-9 shrink-0 rounded-lg bg-primary text-white flex items-center justify-center hover:opacity-90"
-              aria-label="Enviar mensagem"
+              (click)="enviar()"
+              [disabled]="ocupado() || (!conversa() && !selectedFiles().length) || (!!conversa() && !pergunta.trim())"
+              class="w-9 h-9 shrink-0 rounded-lg bg-primary text-white flex items-center justify-center hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              [attr.aria-label]="conversa() ? 'Enviar pergunta' : 'Enviar documentos'"
             >
-              <span class="material-symbols-outlined">send</span>
+              <span class="material-symbols-outlined">{{ conversa() ? 'send' : 'upload' }}</span>
             </button>
 
           </div>
@@ -171,7 +229,7 @@
         <!-- Orientação -->
         <div class="flex justify-end mt-3 px-2 text-xs text-on-surface-variant">
           <span>
-            Pressione <strong>Enter</strong> para enviar
+            Pressione <strong>Enter</strong> para enviar · <strong>Shift+Enter</strong> para nova linha
           </span>
         </div>
 
@@ -180,21 +238,5 @@
     </div>
 
   </section>
-
-  <!-- Rodapé: oculto em celulares -->
-  <footer class="hidden sm:block border-t border-outline-variant/30 py-5">
-    <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
-
-      <span>
-        © 2025 MentorIA. Academic Precision &amp; Intellectual Guidance.
-      </span>
-
-      <div class="flex items-center gap-5">
-        <span>Higher Education Core</span>
-        <span>Verifiable Citations</span>
-      </div>
-
-    </div>
-  </footer>
 
 </main>

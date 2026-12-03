@@ -4,6 +4,7 @@ import { Home } from './pages/home/home';
 import { Chat } from './pages/chat/chat';
 import { Historico } from './pages/historico/historico';
 import { Cadastro } from './pages/cadastro/cadastro';
+import { alunoGuard, cadastroGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
@@ -11,24 +12,37 @@ export const routes: Routes = [
     component: Login
   },
   {
-  path: 'cadastro',
-  component: Cadastro
+    path: 'cadastro',
+    component: Cadastro,
+    canActivate: [cadastroGuard]
   },
   {
     path: 'home',
-    component: Home
+    component: Home,
+    canActivate: [alunoGuard]
   },
   {
-  path: 'chat',
-  component: Chat
+    path: 'chat',
+    component: Chat,
+    canActivate: [alunoGuard]
   },
   {
-  path: 'historico',
-  component: Historico
-    },
+    path: 'chat/:id',
+    component: Chat,
+    canActivate: [alunoGuard]
+  },
+  {
+    path: 'historico',
+    component: Historico,
+    canActivate: [alunoGuard]
+  },
   {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'home',
     pathMatch: 'full'
+  },
+  {
+    path: '**',
+    redirectTo: 'home'
   }
 ];

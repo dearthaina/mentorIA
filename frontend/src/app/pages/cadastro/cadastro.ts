@@ -1,50 +1,63 @@
-
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+
+import { ApiService, mensagemDeErro } from '../../core/api.service';
+import { SessaoService } from '../../core/sessao.service';
+
+// Mesmo formato aceito pelo backend (api/schemas.py)
+const FORMATO_RA = /^[A-Za-z0-9.\-]{3,20}$/;
 
 @Component({
-  imports: [RouterLink, FormsModule],
+  imports: [FormsModule],
   selector: 'app-cadastro',
   styleUrl: './cadastro.css',
   templateUrl: './cadastro.html',
 })
-export class Cadastro {
+export class Cadastro implements OnInit {
+  private readonly api = inject(ApiService);
+  private readonly sessao = inject(SessaoService);
+  private readonly router = inject(Router);
 
-  nome = '';
   ra = '';
-  email = '';
-  senha = '';
-  confirmarSenha = '';
 
-  cadastrar() {
+  readonly nome = signal('');
+  readonly email = signal('');
+  readonly enviando = signal(false);
+  readonly erro = signal<string | null>(null);
 
-    if (!this.nome.trim()) {
-      alert('Informe seu nome completo.');
-      return;
+  async ngOnInit(): Promise<void> {
+    const sessao = this.sessao.atual();
+
+    if (sessao) {
+      this.nome.set(sessao.nome);
+      this.email.set(sessao.email);
     }
-
-    if (!this.ra.trim()) {
-      alert('Informe seu RA.');
-      return;
-    }
-
-    if (!this.email.toLowerCase().endsWith('@eniac.edu.br')) {
-      alert('Utilize um e-mail institucional @eniac.edu.br.');
-      return;
-    }
-
-    if (this.senha.length < 8) {
-      alert('A senha deve ter pelo menos 8 caracteres.');
-      return;
-    }
-
-    if (this.senha !== this.confirmarSenha) {
-      alert('As senhas não coincidem.');
-      return;
-    }
-
-    console.log('Dados validados com sucesso!');
   }
 
+  async cadastrar(): Promise<void> {
+    const ra = this.ra.trim();
+    this.erro.set(null);
+
+    if (!FORMATO_RA.test(ra)) {
+      this.erro.set('Informe um RA válido: de 3 a 20 letras ou números.');
+      return;
+    }
+
+    this.enviando.set(true);
+
+    try {
+      await firstValueFrom(this.api.concluirCadastro(ra));
+      await this.sessao.carregar(true);
+      await this.router.navigate(['/home'], { replaceUrl: true });
+    } catch (erro) {
+      this.erro.set(mensagemDeErro(erro));
+      this.enviando.set(false);
+    }
+  }
+
+  sair(): void {
+    this.sessao.sair();
+  }
 }
