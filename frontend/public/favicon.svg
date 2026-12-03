@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- livro aberto -->
+  <path d="M256 214 C220 192 168 188 118 204 L118 356 C168 340 220 344 256 368 Z" fill="#ffffff"/>
+  <path d="M256 214 C292 192 344 188 394 204 L394 356 C344 340 292 344 256 368 Z" fill="#dbe8ff"/>
+  <path d="M256 214 L256 368" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+  <!-- linhas de texto -->
+  <g fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" opacity=".55">
+    <path d="M150 248 C176 242 206 244 226 254"/>
+    <path d="M150 280 C176 274 206 276 226 286"/>
+    <path d="M286 254 C306 244 336 242 362 248"/>
+    <path d="M286 286 C306 276 336 274 362 280"/>
+  </g>
+  <!-- faísca (IA) -->
+  <path d="M256 78 C260 112 270 122 304 126 C270 130 260 140 256 174 C252 140 242 130 208 126 C242 122 252 112 256 78 Z" fill="#fde047"/>
+  <path d="M354 120 C356 134 360 138 374 140 C360 142 356 146 354 160 C352 146 348 142 334 140 C348 138 352 134 354 120 Z" fill="#fef08a"/>
+</svg>
