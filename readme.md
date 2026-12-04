@@ -43,26 +43,44 @@ Desenvolver um webservice para servir de ferramenta de apoio à aprendizagem que
 ```text
 mentorIA/
 ├── api/
-│   ├── main.py
-│   ├── auth.py
-│   ├── schemas.py
-│   ├── models.py
-│   ├── database.py
-│   ├── supabase_client.py
-│   ├── crud_legado.py
+│   ├── main.py                 # aplicação FastAPI e rotas
+│   ├── auth.py                 # validação do token do Supabase e do domínio @eniac.edu.br
+│   ├── schemas.py              # schemas Pydantic
+│   ├── models.py               # modelos ORM (SQLAlchemy)
+│   ├── database.py             # conexão com o PostgreSQL
+│   ├── supabase_client.py      # cliente do Supabase (Auth e Storage)
+│   ├── security.py             # hash de senha (bcrypt), não é usado pelas rotas atuais
+│   ├── crud_legado.py          # CRUD antigo, sem autenticação, NÃO registrado no main.py
 │   └── services/
+│       ├── busca_semantica_service.py
+│       ├── chat_service.py
+│       ├── chunk_service.py
+│       ├── conversa_service.py
+│       ├── documento_service.py
+│       ├── embedding_service.py
+│       ├── llm_service.py
+│       ├── pdf_service.py
+│       ├── processamento_documento_service.py
+│       └── storage_service.py
 │
 ├── database/
-│   ├── schema.sql
-│   ├── inserts.sql
-│   └── migracao_01_auth.sql
+│   ├── schema.sql              # criação das tabelas
+│   ├── migracao_01_auth.sql    # ajustes para o login com Google
+│   └── inserts.sql             # dados de exemplo
 │
-├── frontend/
-├── sandbox/
+├── frontend/                   # aplicação Angular
+│   ├── src/app/                # páginas, componentes e serviços
+│   ├── src/environments/       # environment.ts e environment.prod.ts
+│   └── vercel.json             # rotas da Vercel
+│
+├── sandbox/                    # scripts de teste manual dos serviços
+├── .python-version             # versão do Python (3.14.5)
+├── .env.example                # nomes das variáveis do backend
 ├── requirements.txt
-├── .env
-└── README.md
+└── readme.md
 ```
+
+O arquivo `.env` (com as chaves reais) fica só na máquina de cada um e não é enviado ao GitHub.
 
 ## Configuração do ambiente
 
@@ -75,6 +93,8 @@ cd mentorIA
 
 ### 2. Criar e ativar o ambiente virtual
 
+O projeto usa **Python 3.14.5** (definido no arquivo `.python-version`).
+
 ```bash
 python -m venv venv
 ```
@@ -85,6 +105,12 @@ No Windows PowerShell:
 .\venv\Scripts\Activate.ps1
 ```
 
+No Linux/macOS:
+
+```bash
+source venv/bin/activate
+```
+
 ### 3. Instalar as dependências
 
 ```bash
@@ -93,7 +119,7 @@ python -m pip install -r requirements.txt
 
 ### 4. Configurar as variáveis de ambiente
 
-Criar um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+Copie o arquivo `.env.example` para `.env` na raiz do projeto e preencha os valores:
 
 ```env
 DATABASE_URL=
@@ -101,10 +127,35 @@ SUPABASE_URL=
 SUPABASE_KEY=
 GEMINI_API_KEY=
 GROQ_API_KEY=
-FRONTEND_ORIGINS=http://localhost:4200
+FRONTEND_ORIGIN=
 ```
 
 As chaves devem ser preenchidas com as credenciais dos respectivos serviços.
+
+| Variável | Onde é usada | Para quê |
+|---|---|---|
+| `DATABASE_URL` | `api/database.py` | Conexão com o PostgreSQL do Supabase. |
+| `SUPABASE_URL` | `api/supabase_client.py` | Endereço do projeto Supabase (Auth e Storage). |
+| `SUPABASE_KEY` | `api/supabase_client.py` | Chave do Supabase usada pelo backend. |
+| `GEMINI_API_KEY` | `api/services/embedding_service.py` | Geração dos embeddings (Gemini). |
+| `GROQ_API_KEY` | `api/services/llm_service.py` | Geração das respostas (Groq). |
+| `FRONTEND_ORIGIN` | `api/main.py` | Endereços do frontend liberados no CORS, separados por vírgula. Se ficar vazia, o padrão é `http://localhost:4200`. |
+
+### 5. Configurar o frontend
+
+O frontend não usa `.env`. As configurações ficam em `frontend/src/environments/`:
+
+- `environment.ts`: usado no desenvolvimento (`ng serve`).
+- `environment.prod.ts`: usado no build de produção (`ng build`), que substitui o `environment.ts` por meio do `fileReplacements` do `angular.json`.
+
+Os dois arquivos têm os mesmos campos:
+
+| Campo | Para quê |
+|---|---|
+| `supabaseUrl` | Endereço do projeto Supabase. |
+| `supabaseAnonKey` | Chave pública (anon / publishable) do Supabase. Nunca use a `service_role` no frontend. |
+| `apiUrl` | Endereço da API FastAPI (local no `environment.ts`, Render no `environment.prod.ts`). |
+| `dominioInstitucional` | Domínio aceito no login com Google. O backend também valida. |
 
 ## Configuração do banco de dados
 
@@ -150,6 +201,18 @@ O acesso é restrito a contas institucionais com domínio `@eniac.edu.br`. Após
 
 O identificador do usuário no Supabase Auth é armazenado no campo `auth_uid` da tabela `usuario`.
 
+### Preparando o Supabase
+
+1. **Extensão vector:** em *Database > Extensions*, habilite a extensão `vector` (pgvector). Ela precisa estar ativa antes do `schema.sql`, porque a tabela `documento_chunk` usa o tipo `VECTOR(768)`.
+2. **Tabelas:** no *SQL Editor*, execute nesta ordem:
+   1. `database/schema.sql`
+   2. `database/migracao_01_auth.sql` (permite `senha_hash` nulo e cria a coluna `auth_uid`; pode ser executada mais de uma vez)
+3. **Storage:** crie o bucket `documentos-mentoria`, onde os PDFs são armazenados.
+4. **Provedor Google:** em *Authentication > Sign In / Providers*, habilite o provedor **Google** com o Client ID e o Client Secret do Google Cloud.
+5. **Redirect URLs:** em *Authentication > URL Configuration*, adicione os endereços para onde o login volta. O frontend redireciona para `/login`:
+   - `http://localhost:4200/login`
+   - `https://<seu-dominio>.vercel.app/login`
+
 ## Executando a API
 
 Com o ambiente virtual ativado e as variáveis configuradas, execute na raiz do projeto:
@@ -158,11 +221,31 @@ Com o ambiente virtual ativado e as variáveis configuradas, execute na raiz do 
 python -m uvicorn api.main:app --reload
 ```
 
+(Equivale a `uvicorn api.main:app --reload`. O comando precisa ser executado na raiz, e não dentro de `api/`.)
+
 A API estará disponível em:
 
 ```text
 http://127.0.0.1:8000
 ```
+
+## Executando o frontend
+
+Em outro terminal, dentro da pasta `frontend/`:
+
+```bash
+cd frontend
+npm install
+ng serve
+```
+
+O frontend estará disponível em:
+
+```text
+http://localhost:4200
+```
+
+Se o Angular CLI não estiver instalado globalmente, use `npm start` no lugar de `ng serve`.
 
 ## Swagger
 
@@ -177,15 +260,16 @@ http://127.0.0.1:8000/docs
 | Método | Endpoint | Descrição |
 |---|---|---|
 | GET | `/` | Verifica o funcionamento da API. |
+| GET | `/health` | Verificação de saúde usada pelo Render (sem login e sem acessar o banco). |
 | GET | `/me` | Consulta os dados da sessão do aluno. |
 | POST | `/me/cadastro` | Conclui o cadastro do aluno com RA. |
-| POST | `/conversas` | Cria uma nova conversa. |
+| POST | `/conversas` | Cria uma nova conversa com até 5 PDFs (máximo de 20 MB cada). |
 | GET | `/conversas` | Lista as conversas do aluno. |
 | GET | `/conversas/{id_conversa}` | Consulta uma conversa e seus documentos. |
 | GET | `/conversas/{id_conversa}/mensagens` | Lista as mensagens da conversa. |
 | POST | `/conversas/{id_conversa}/perguntas` | Envia uma pergunta e recebe a resposta da IA. |
 
-As requisições protegidas utilizam o token de acesso do Supabase no cabeçalho `Authorization: Bearer`.
+As requisições protegidas (todas, exceto `GET /` e `GET /health`) utilizam o token de acesso do Supabase no cabeçalho `Authorization: Bearer`.
 
 ## Como a resposta é gerada (RAG)
 
@@ -215,10 +299,39 @@ Entre os principais schemas estão:
 - `CadastroEntrada`: valida os dados de cadastro do aluno.
 - `PerguntaEntrada`: valida as perguntas enviadas ao assistente.
 - `UsuarioSaida`: estrutura os dados do usuário.
+- `SessaoSaida`: informa se o aluno já concluiu o cadastro, com seu e-mail e nome.
+- `DocumentoSaida`: estrutura os dados de um documento.
 - `ConversaSaida`: estrutura os dados das conversas e documentos associados.
 - `MensagemSaida`: estrutura as mensagens.
 - `RespostaSaida`: organiza a pergunta, a resposta e as fontes utilizadas.
 - `FonteSaida`: identifica os documentos e páginas utilizados como referência.
+
+## Publicação
+
+### Backend no Render (Web Service)
+
+| Campo | Valor |
+|---|---|
+| Root Directory | (vazio, raiz do repositório) |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn api.main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+
+A versão do Python é lida do arquivo `.python-version`.
+
+Variáveis de ambiente (*Environment*): `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY` e `FRONTEND_ORIGIN` (com o domínio da Vercel, sem barra no final).
+
+### Frontend na Vercel
+
+| Campo | Valor |
+|---|---|
+| Root Directory | `frontend` |
+| Build Command | `npm run build` |
+| Output Directory | `dist/frontend/browser` |
+
+O frontend não precisa de variáveis de ambiente na Vercel: as configurações de produção ficam em `frontend/src/environments/environment.prod.ts`. O `frontend/vercel.json` direciona todas as rotas para `index.csr.html`, pois todas as páginas são renderizadas no navegador.
+
+Depois de publicar, adicione o domínio da Vercel em `FRONTEND_ORIGIN` no Render e em *Redirect URLs* no Supabase.
 
 ## Desenvolvimento
 
