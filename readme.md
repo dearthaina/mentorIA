@@ -1,247 +1,229 @@
 # MentorIA
 
-O **MentorIA** é um projeto com o objetivo de criar uma plataforma de apoio aos estudos utilizando **Inteligência Artificial**.
+O **MentorIA** é uma plataforma educacional que utiliza Inteligência Artificial para auxiliar estudantes em seus estudos. A aplicação permite o envio de materiais em PDF e oferece um assistente educacional amigável, capaz de responder dúvidas e explicar conteúdos com base nos documentos fornecidos pelo próprio aluno.
 
-A proposta é permitir que estudantes façam o upload de documentos de estudo, como PDFs, e possam interagir com o conteúdo por meio de uma conversa com a IA, facilitando a compreensão e revisão dos materiais.
+**Acesse a aplicação:** https://mentor-ia-agent.vercel.app/chat
 
-O projeto está sendo desenvolvido inicialmente com foco em uma arquitetura baseada em **API + Banco de Dados**, com possibilidade de integração futura com a aplicação web e os serviços de Inteligência Artificial.
+## Objetivo
 
-# Objetivo
+Desenvolver um webservice para servir de ferramenta de apoio à aprendizagem que facilite a compreensão dos conteúdos acadêmicos, permitindo que os alunos interajam com seus próprios materiais de estudo por meio de uma interface com Inteligência Artificial.
 
-O MentorIA busca facilitar o estudo a partir dos próprios materiais do aluno.
+## Tecnologias
 
-A ideia é que o estudante possa:
+**Backend**
+- Python
+- FastAPI
+- SQLAlchemy
+- Pydantic
 
-* Enviar materiais de estudo em PDF;
-* Fazer perguntas sobre o conteúdo do documento;
-* Manter uma conversa relacionada a cada documento;
-* Consultar conversas anteriores;
-* Solicitar explicações mais simples ou mais aprofundadas;
-* Organizar documentos e conversas de estudo.
+**Banco de dados e armazenamento**
+- Supabase
+- PostgreSQL
+- pgvector
+- Supabase Storage
+- Supabase Auth
 
-# Tecnologias
+**Inteligência Artificial**
+- Google Gemini Embedding
+- Groq
+- RAG (Retrieval-Augmented Generation)
 
-* Python
-* FastAPI
-* SQLAlchemy
-* PostgreSQL
-* Supabase
-* Uvicorn
-* Psycopg
-* Git e GitHub
+**Frontend**
+- Angular
+- TypeScript
 
-# Estrutura do projeto
+**Ferramentas**
+- Git e GitHub
+- Swagger
+- Vercel
+- Render
+
+## Estrutura do projeto
 
 ```text
 mentorIA/
-│
 ├── api/
-│   ├── main.py            # endpoints autenticados
-│   ├── auth.py            # validação do token Supabase e domínio @eniac.edu.br
+│   ├── main.py
+│   ├── auth.py
 │   ├── schemas.py
 │   ├── models.py
 │   ├── database.py
 │   ├── supabase_client.py
-│   ├── crud_legado.py     # CRUD antigo, NÃO registrado
-│   └── services/          # storage, PDF, chunks, embeddings, busca pgvector, LLM
+│   ├── crud_legado.py
+│   └── services/
 │
 ├── database/
 │   ├── schema.sql
 │   ├── inserts.sql
 │   └── migracao_01_auth.sql
 │
-├── frontend/              # Angular
-├── sandbox/               # scripts de teste manual
-│
+├── frontend/
+├── sandbox/
 ├── requirements.txt
 ├── .env
-└── readme.md
+└── README.md
 ```
 
-# Configuração do ambiente
+## Configuração do ambiente
 
-## 1. Clonar o projeto
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/dearthaina/mentorIA.git
-```
-
-Depois, entre na pasta:
-
-```bash
 cd mentorIA
 ```
 
-## 2. Criar o ambiente virtual
+### 2. Criar e ativar o ambiente virtual
 
-No Windows:
-
-```powershell
+```bash
 python -m venv venv
 ```
 
-## 3. Ativar o ambiente virtual
-
-No PowerShell:
+No Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-No Prompt de Comando:
-
-```cmd
-venv\Scripts\activate
-```
-
-## 4. Instalar as dependências
+### 3. Instalar as dependências
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-# Configuração do banco de dados
+### 4. Configurar as variáveis de ambiente
 
-A API utiliza a variável de ambiente `DATABASE_URL` para realizar a conexão com o PostgreSQL.
-
-Na raiz do projeto, crie um arquivo chamado:
-
-```text
-.env
-```
-
-Adicione a URL de conexão fornecida pelo banco de dados:
+Criar um arquivo `.env` na raiz do projeto com as seguintes variáveis:
 
 ```env
-DATABASE_URL=sua_url_de_conexao
+DATABASE_URL=
+SUPABASE_URL=
+SUPABASE_KEY=
+GEMINI_API_KEY=
+GROQ_API_KEY=
+FRONTEND_ORIGINS=http://localhost:4200
 ```
 
-O arquivo `.env` contém informações de acesso ao banco de dados e não deve ser enviado para o GitHub.
+As chaves devem ser preenchidas com as credenciais dos respectivos serviços.
 
-Além de `DATABASE_URL`, a API usa `SUPABASE_URL`, `SUPABASE_KEY`, `GEMINI_API_KEY` e `GROQ_API_KEY`.
-Opcionalmente, `FRONTEND_ORIGINS` define as origens liberadas no CORS (separadas por vírgula; padrão `http://localhost:4200`).
+## Configuração do banco de dados
 
-## Migração de autenticação
+O projeto utiliza o **Supabase PostgreSQL** como banco de dados relacional, com a extensão **pgvector** habilitada para armazenar e realizar buscas por similaridade entre embeddings.
 
-Antes de usar o login com Google, execute uma vez no SQL Editor do Supabase:
+O modelo relacional é composto pelas seguintes tabelas:
 
-```text
-database/migracao_01_auth.sql
+| Tabela | Responsabilidade |
+|---|---|
+| `usuario` | Armazena os dados dos alunos e sua identificação no Supabase Auth. |
+| `documento` | Registra os arquivos PDF enviados pelos alunos. |
+| `conversa` | Armazena as conversas realizadas com o assistente. |
+| `mensagem` | Armazena as perguntas e respostas de cada conversa. |
+| `conversa_documento` | Relaciona conversas e documentos. |
+| `documento_chunk` | Armazena os trechos dos documentos e seus embeddings vetoriais. |
+
+### Relacionamentos
+
+- **Usuario → Documento:** um aluno pode cadastrar vários documentos.
+- **Usuario → Conversa:** um aluno pode possuir várias conversas.
+- **Conversa ↔ Documento:** relacionamento muitos para muitos, implementado pela tabela intermediária `conversa_documento`. Uma conversa pode utilizar vários documentos, e um documento pode estar associado a diferentes conversas.
+- **Conversa → Mensagem:** uma conversa pode possuir várias mensagens.
+- **Documento → DocumentoChunk:** um documento pode ser dividido em vários chunks.
+
+A tabela `conversa_documento` utiliza uma chave primária composta por `id_conversa` e `id_documento`, evitando associações duplicadas entre uma conversa e um documento.
+
+### Embeddings e busca vetorial
+
+A tabela `documento_chunk` armazena:
+- Identificação do documento;
+- Número da página;
+- Número sequencial do chunk;
+- Conteúdo textual;
+- Embedding vetorial de 768 dimensões.
+
+Os embeddings são gerados pelo modelo `gemini-embedding-001` e armazenados utilizando o tipo `Vector(768)` do pgvector.
+
+### Autenticação
+
+A autenticação é realizada pelo Supabase Auth, utilizando login com Google.
+
+O acesso é restrito a contas institucionais com domínio `@eniac.edu.br`. Após o primeiro acesso, o aluno deve concluir seu cadastro informando o RA.
+
+O identificador do usuário no Supabase Auth é armazenado no campo `auth_uid` da tabela `usuario`.
+
+## Executando a API
+
+Com o ambiente virtual ativado e as variáveis configuradas, execute na raiz do projeto:
+
+```bash
+python -m uvicorn api.main:app --reload
 ```
 
-Ela permite `senha_hash` nulo e cria a coluna `usuario.auth_uid`.
-
-# Executando a API
-
-Com o ambiente virtual ativado, execute **a partir da raiz do projeto**:
-
-```powershell
-uvicorn api.main:app --reload
-```
-
-Todos os imports usam o prefixo `api.` (ex.: `from api.models import Usuario`), por isso o comando deve ser executado da raiz.
-
-A API ficará disponível em:
+A API estará disponível em:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-# Swagger
+## Swagger
 
-O FastAPI disponibiliza automaticamente uma interface para testar os endpoints.
-
-Acesse:
+A documentação interativa da API pode ser acessada pelo endereço:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-Para testar rotas protegidas no Swagger, use o botão **Authorize** com o access token do Supabase.
+## Endpoints da API
 
-# Endpoints da API
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | `/` | Verifica o funcionamento da API. |
+| GET | `/me` | Consulta os dados da sessão do aluno. |
+| POST | `/me/cadastro` | Conclui o cadastro do aluno com RA. |
+| POST | `/conversas` | Cria uma nova conversa. |
+| GET | `/conversas` | Lista as conversas do aluno. |
+| GET | `/conversas/{id_conversa}` | Consulta uma conversa e seus documentos. |
+| GET | `/conversas/{id_conversa}/mensagens` | Lista as mensagens da conversa. |
+| POST | `/conversas/{id_conversa}/perguntas` | Envia uma pergunta e recebe a resposta da IA. |
 
-## Autenticação
-
-O login é feito no frontend com o Google, via Supabase Auth. Toda rota (exceto `GET /`) exige o cabeçalho:
-
-```text
-Authorization: Bearer <access token do Supabase>
-```
-
-O servidor valida o token no Supabase e aceita apenas e-mails `@eniac.edu.br`.
-
-| Situação | Código |
-| -------- | ------ |
-| Sem token, token inválido ou expirado | 401 |
-| E-mail fora de `@eniac.edu.br` | 403 |
-| Login válido, mas RA ainda não cadastrado | 403 (`codigo: cadastro_pendente`) |
-| Conversa inexistente ou de outro usuário | 404 |
-
-## Sessão e cadastro
-
-| Método | Endpoint | Função |
-| ------ | -------- | ------ |
-| GET | `/me` | Dados do login e se o cadastro (RA) já foi concluído |
-| POST | `/me/cadastro` | Primeiro acesso: informa o RA (`{"ra": "...", "nome": "opcional"}`) |
-
-## Conversas
-
-| Método | Endpoint | Função |
-| ------ | -------- | ------ |
-| POST | `/conversas` | Cria conversa a partir de PDFs (`multipart/form-data`: `arquivos`, `titulo` opcional) |
-| GET | `/conversas` | Lista as conversas do aluno |
-| GET | `/conversas/{id_conversa}` | Consulta uma conversa e seus documentos |
-| GET | `/conversas/{id_conversa}/mensagens` | Histórico de mensagens |
-| POST | `/conversas/{id_conversa}/perguntas` | Faz uma pergunta (`{"pergunta": "..."}`) e recebe a resposta com as fontes |
-
-Limites de upload: até **5 PDFs** por conversa e **20 MB** por arquivo. O conteúdo é conferido (assinatura `%PDF-`), não só a extensão.
+As requisições protegidas utilizam o token de acesso do Supabase no cabeçalho `Authorization: Bearer`.
 
 ## Como a resposta é gerada (RAG)
 
-1. Cada PDF é enviado ao Supabase Storage, tem o texto extraído, dividido em chunks e transformado em embeddings (Gemini, em lotes de 50).
-2. Os chunks e embeddings ficam na tabela `documento_chunk` (pgvector).
-3. A cada pergunta, o pgvector busca por similaridade de cosseno (`busca_semantica_service.py`) apenas entre os chunks dos documentos daquela conversa (`conversa_documento`), garantindo que um aluno nunca recebe trechos de PDFs de outro. Em perguntas de acompanhamento ("explique o primeiro"), uma segunda busca inclui a pergunta e a resposta anteriores, e os resultados são unidos.
-4. Os trechos mais relevantes e as últimas mensagens da conversa são enviados ao Groq, que gera a resposta.
+O MentorIA utiliza RAG para fundamentar as respostas da Inteligência Artificial nos materiais enviados pelos alunos.
 
-O CRUD antigo, sem autenticação, foi mantido em `api/crud_legado.py` apenas como referência e **não é registrado** na API.
+O processo acontece nas seguintes etapas:
 
-# Banco de dados
+1. **Upload:** o aluno envia arquivos PDF, que são armazenados no Supabase Storage.
+2. **Extração:** o PyPDF extrai o conteúdo textual dos documentos, preservando a identificação das páginas.
+3. **Divisão em chunks:** o conteúdo é dividido em trechos menores, com sobreposição entre eles para preservar o contexto.
+4. **Geração de embeddings:** o Gemini transforma os trechos em representações vetoriais de 768 dimensões.
+5. **Armazenamento:** os textos e seus embeddings são armazenados no PostgreSQL por meio do pgvector.
+6. **Busca semântica:** quando o aluno faz uma pergunta, o sistema gera seu embedding e busca os trechos mais relevantes, considerando somente os documentos associados àquela conversa.
+7. **Geração da resposta:** os trechos recuperados são enviados ao modelo de linguagem da Groq junto com as instruções do assistente e o contexto da conversa.
+8. **Retorno:** a API devolve a resposta, a pergunta e as fontes utilizadas, incluindo os documentos e as páginas correspondentes.
 
-O banco de dados PostgreSQL possui as seguintes entidades principais:
+Dessa forma, o assistente utiliza os materiais disponibilizados pelo usuário como base para responder às perguntas, buscando manter as respostas contextualizadas e fundamentadas nas fontes recuperadas.
 
-* `usuario`
-* `documento`
-* `conversa`
-* `mensagem`
+## Banco de dados
 
-Os relacionamentos principais são:
+A comunicação com o PostgreSQL é realizada por meio do SQLAlchemy, utilizando modelos ORM para representar as tabelas e seus relacionamentos.
 
-```text
-usuario
-   |
-   +-- documento
-   |      |
-   |      +-- conversa
-   |             |
-   |             +-- mensagem
-   |
-   +-- conversa
-```
+Os schemas do Pydantic são utilizados para validar os dados recebidos e estruturar as respostas da API.
 
-O script de criação das tabelas está disponível em:
+Entre os principais schemas estão:
 
-```text
-database/schema.sql
-```
+- `CadastroEntrada`: valida os dados de cadastro do aluno.
+- `PerguntaEntrada`: valida as perguntas enviadas ao assistente.
+- `UsuarioSaida`: estrutura os dados do usuário.
+- `ConversaSaida`: estrutura os dados das conversas e documentos associados.
+- `MensagemSaida`: estrutura as mensagens.
+- `RespostaSaida`: organiza a pergunta, a resposta e as fontes utilizadas.
+- `FonteSaida`: identifica os documentos e páginas utilizados como referência.
 
-# Desenvolvimento
+## Desenvolvimento
 
-O projeto está sendo desenvolvido de forma incremental, com a API preparada para futuras integrações com:
+O projeto é desenvolvido de forma colaborativa, com versionamento de código pelo Git e GitHub.
 
-* aplicação web;
-* serviços de Inteligência Artificial;
-* processamento de documentos;
-* autenticação e controle de acesso.
+O backend é responsável pela autenticação, processamento dos documentos, integração com os serviços de Inteligência Artificial, recuperação de informações e comunicação com o banco de dados.
 
-________________________________________________________________________________________________________________________________________________________________________
+O frontend é desenvolvido em Angular e TypeScript, sendo responsável pela interface e interação com o aluno.
