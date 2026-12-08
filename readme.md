@@ -4,6 +4,8 @@ O **MentorIA** é uma plataforma educacional que utiliza Inteligência Artificia
 
 **Acesse a aplicação:** https://mentor-ia-agent.vercel.app/chat
 
+O acesso é restrito a contas institucionais com domínio `@eniac.edu.br`
+
 ## Objetivo
 
 Desenvolver um webservice para servir de ferramenta de apoio à aprendizagem que facilite a compreensão dos conteúdos acadêmicos, permitindo que os alunos interajam com seus próprios materiais de estudo por meio de uma interface com Inteligência Artificial.
@@ -201,18 +203,6 @@ O acesso é restrito a contas institucionais com domínio `@eniac.edu.br`. Após
 
 O identificador do usuário no Supabase Auth é armazenado no campo `auth_uid` da tabela `usuario`.
 
-### Preparando o Supabase
-
-1. **Extensão vector:** em *Database > Extensions*, habilite a extensão `vector` (pgvector). Ela precisa estar ativa antes do `schema.sql`, porque a tabela `documento_chunk` usa o tipo `VECTOR(768)`.
-2. **Tabelas:** no *SQL Editor*, execute nesta ordem:
-   1. `database/schema.sql`
-   2. `database/migracao_01_auth.sql` (permite `senha_hash` nulo e cria a coluna `auth_uid`; pode ser executada mais de uma vez)
-3. **Storage:** crie o bucket `documentos-mentoria`, onde os PDFs são armazenados.
-4. **Provedor Google:** em *Authentication > Sign In / Providers*, habilite o provedor **Google** com o Client ID e o Client Secret do Google Cloud.
-5. **Redirect URLs:** em *Authentication > URL Configuration*, adicione os endereços para onde o login volta. O frontend redireciona para `/login`:
-   - `http://localhost:4200/login`
-   - `https://<seu-dominio>.vercel.app/login`
-
 ## Executando a API
 
 Com o ambiente virtual ativado e as variáveis configuradas, execute na raiz do projeto:
@@ -305,33 +295,6 @@ Entre os principais schemas estão:
 - `MensagemSaida`: estrutura as mensagens.
 - `RespostaSaida`: organiza a pergunta, a resposta e as fontes utilizadas.
 - `FonteSaida`: identifica os documentos e páginas utilizados como referência.
-
-## Publicação
-
-### Backend no Render (Web Service)
-
-| Campo | Valor |
-|---|---|
-| Root Directory | (vazio, raiz do repositório) |
-| Build Command | `pip install -r requirements.txt` |
-| Start Command | `uvicorn api.main:app --host 0.0.0.0 --port $PORT` |
-| Health Check Path | `/health` |
-
-A versão do Python é lida do arquivo `.python-version`.
-
-Variáveis de ambiente (*Environment*): `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY` e `FRONTEND_ORIGIN` (com o domínio da Vercel, sem barra no final).
-
-### Frontend na Vercel
-
-| Campo | Valor |
-|---|---|
-| Root Directory | `frontend` |
-| Build Command | `npm run build` |
-| Output Directory | `dist/frontend/browser` |
-
-O frontend não precisa de variáveis de ambiente na Vercel: as configurações de produção ficam em `frontend/src/environments/environment.prod.ts`. O `frontend/vercel.json` direciona todas as rotas para `index.csr.html`, pois todas as páginas são renderizadas no navegador.
-
-Depois de publicar, adicione o domínio da Vercel em `FRONTEND_ORIGIN` no Render e em *Redirect URLs* no Supabase.
 
 ## Desenvolvimento
 
